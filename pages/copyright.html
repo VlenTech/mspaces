@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>版权声明 - 电影空间</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --primary-dark: #b2070f;
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --bg-light: #f5f5f5;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        /* 顶部导航 */
+        .header { background: #fff; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-gray); transition: var(--transition); }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        /* 页面标题 */
+        .page-header { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: #fff; padding: 60px 0; text-align: center; }
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .page-header p { opacity: 0.9; font-size: 1.1rem; }
+        /* 内容区域 */
+        .content-section { background: #fff; padding: 60px 0; margin-top: -30px; border-radius: 8px; box-shadow: var(--shadow); }
+        .content-box { background: #fff; padding: 40px; border-radius: 8px; }
+        .content-box h2 { color: var(--primary-color); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-color); }
+        .content-box h3 { color: var(--text-dark); font-size: 1.2rem; margin: 25px 0 15px; }
+        .content-box p { margin-bottom: 15px; color: var(--text-gray); font-size: 1rem; line-height: 1.8; }
+        .content-box ul { margin: 15px 0 15px 30px; color: var(--text-gray); }
+        .content-box ul li { margin-bottom: 8px; }
+        /* 警告框 */
+        .warning-box { background: #fff3cd; border-left: 4px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 4px; }
+        .warning-box p { color: #856404; margin: 0; }
+        /* 页脚 */
+        .footer { background: #d4d4d4; padding: 50px 0 20px; margin-top: 60px; }
+        .footer-content { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+        .footer-logo h2 { font-size: 1.5rem; margin-bottom: 15px; color: #525252; }
+        .footer-logo p { color: #525252; font-size: 0.85rem; line-height: 1.8; }
+        .footer-links h4 { font-size: 1rem; margin-bottom: 15px; color: #1f1f1f; }
+        .footer-links ul { list-style: none; }
+        .footer-links ul li { margin-bottom: 10px; }
+        .footer-links ul li a { color: #525252; font-size: 0.9rem; transition: var(--transition); text-decoration: none; }
+        .footer-links ul li a:hover { color: var(--primary-color); }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid #bbb; }
+        .footer-bottom p { color: #525252; font-size: 0.85rem; margin-bottom: 5px; }
+        @media (max-width: 768px) {
+            .footer-content { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+            .page-header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">电影空间</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="latest50.html">最新50部</a></li>
+                    <li><a href="category.html?type=电影">电影</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <div class="container">
+            <h1>版权声明</h1>
+            <p>请仔细阅读以下版权保护条款</p>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <section class="content-section">
+        <div class="container">
+            <div class="content-box">
+                <div class="warning-box">
+                    <p><strong>重要提示：</strong>本网站所有影视资源均来自互联网，仅作为用户提供检索服务，不存储任何影视内容。所有资源仅供测试和学习交流使用，请在24小时内删除，版权归原创者所有。</p>
+                </div>
+
+                <h2>一、网站内容声明</h2>
+                <p>电影空间网站内的所有信息，包括但不限于文字、图片、视频、音频、软件程序、网页版式设计等，均受中华人民共和国版权法及国际版权条约的保护。除非另有说明，网站内容版权归电影空间运营方所有。</p>
+                
+                <h2>二、资源来源说明</h2>
+                <p>本网站所有展示的影视资源链接均来自第三方网站，我们不对以下内容承担责任：</p>
+                <ul style="list-style: none; padding: 0; margin-left: 30px;">
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>第三方网站内容的合法性、准确性和完整性</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>第三方网站资源的实时性和可用性</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>因使用第三方网站资源而产生的任何直接或间接损失</li>
+                </ul>
+
+                <h2>三、知识产权保护</h2>
+                <h3>3.1 影视作品版权</h3>
+                <p>网站上展示的所有影视作品版权均归其各自的著作权人所有。本网站尊重他人的知识产权，我们承诺：</p>
+                <ul style="list-style: none; padding: 0; margin-left: 30px;">
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>在收到有效的侵权通知后，及时移除相关内容</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>配合权利人维护其合法权益</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>对重复侵权行为采取必要措施</li>
+                </ul>
+
+                <h3>3.2 网站自身内容</h3>
+                <p>网站的设计、布局、功能代码等为电影空间运营方所有，未经授权禁止进行以下行为：</p>
+                <ul style="list-style: none; padding: 0; margin-left: 30px;">
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>复制、传播网站设计或源代码</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>冒充或伪造本网站</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>利用本网站从事违法活动</li>
+                </ul>
+
+                <h2>四、免责声明</h2>
+                <p>用户在访问和使用本网站时，应注意：</p>
+                <ul style="list-style: none; padding: 0; margin-left: 30px;">
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>用户需自行承担访问第三方链接的风险</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>本网站不对用户与第三方之间的任何纠纷负责</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>用户应遵守当地法律法规，合理合法使用网络资源</li>
+                </ul>
+
+                <h2>五、联系我们</h2>
+                <p>如您认为本网站内容侵犯了您的合法权益，请通过以下方式联系我们：</p>
+                <ul>
+                    <li>邮箱：contact@mspaces.top / contact@wlentech.com</li>
+                    <li>请提供著作权权属证明及具体链接</li>
+                </ul>
+
+                <p style="margin-top: 30px; color: #999; font-size: 0.9rem;">最后更新日期：2024年1月</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=动画片">动画片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

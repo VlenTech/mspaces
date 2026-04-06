@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 电影空间</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --primary-dark: #b2070f;
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --bg-light: #f5f5f5;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        /* 顶部导航 */
+        .header { background: #fff; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); text-decoration: none; }
+        .logo:hover { color: var(--primary-color); }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-gray); transition: var(--transition); }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        /* 页面标题 */
+        .page-header { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: #fff; padding: 60px 0; text-align: center; }
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .page-header p { opacity: 0.9; font-size: 1.1rem; }
+        /* 内容区域 */
+        .content-section { background: #fff; padding: 60px 0; margin-top: -30px; border-radius: 8px; box-shadow: var(--shadow); }
+        .content-box { background: #fff; padding: 40px; border-radius: 8px; }
+        .content-box h2 { color: var(--primary-color); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-color); }
+        .content-box p { margin-bottom: 15px; color: var(--text-gray); font-size: 1rem; line-height: 1.8; }
+        .content-box ul { margin: 15px 0 15px 30px; color: var(--text-gray); }
+        .content-box ul li { margin-bottom: 8px; }
+        /* 页脚 */
+        .footer { background: #d4d4d4; padding: 50px 0 20px; margin-top: 60px; }
+        .footer-content { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+        .footer-logo h2 { font-size: 1.5rem; margin-bottom: 15px; color: #525252; }
+        .footer-logo p { color: #525252; font-size: 0.85rem; line-height: 1.8; }
+        .footer-links h4 { font-size: 1rem; margin-bottom: 15px; color: #1f1f1f; }
+        .footer-links ul { list-style: none; }
+        .footer-links ul li { margin-bottom: 10px; }
+        .footer-links ul li a { color: #525252; font-size: 0.9rem; transition: var(--transition); text-decoration: none; }
+        .footer-links ul li a:hover { color: var(--primary-color); }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid #bbb; }
+        .footer-bottom p { color: #525252; font-size: 0.85rem; margin-bottom: 5px; }
+        @media (max-width: 768px) {
+            .footer-content { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+            .page-header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="stroke: var(--primary-color);">
+                        <rect x="2" y="2" width="20" height="20" rx="2.18"></rect>
+                        <line x1="7" y1="2" x2="7" y2="22"></line>
+                        <line x1="17" y1="2" x2="17" y2="22"></line>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <line x1="2" y1="7" x2="7" y2="7"></line>
+                        <line x1="2" y1="17" x2="7" y2="17"></line>
+                        <line x1="17" y1="17" x2="22" y2="17"></line>
+                        <line x1="17" y1="7" x2="22" y2="7"></line>
+                    </svg>
+                    电影空间
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="latest50.html">最新50部</a></li>
+                    <li><a href="category.html?type=电影">电影</a></li>
+                    <li><a href="about.html" class="active">关于我们</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <div class="container">
+            <h1>关于我们</h1>
+            <p>了解电影空间的故事</p>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <section class="content-section">
+        <div class="container">
+            <div class="content-box">
+                <h2>网站简介</h2>
+                <p>电影空间成立于2024年，是一个专注于为用户提供优质影视资源导航服务的平台。我们致力于整合互联网上的优质影视资源，为用户打造一个便捷、高效的观影体验平台。</p>
+                
+                <h2>我们的理念</h2>
+                <ul>
+                    <li><strong>用户体验至上</strong> - 简洁直观的界面设计，让用户轻松找到想看的内容</li>
+                    <li><strong>资源精选</strong> - 精心筛选优质资源，确保内容质量</li>
+                    <li><strong>持续更新</strong> - 保持内容的时效性和丰富度</li>
+                    <li><strong>技术驱动</strong> - 不断优化技术架构，提升访问速度</li>
+                </ul>
+
+                <h2>服务范围</h2>
+                <p>我们提供最新电影、热门电视剧、综艺娱乐、动漫等多元化的影视内容分类。用户可以通过我们的平台快速找到各类影视资源，并获取详细的影片信息，包括剧情简介、演职员表、评分等。</p>
+
+                <h2>未来展望</h2>
+                <p>我们将持续深耕影视导航领域，不断完善产品功能，丰富内容资源，为用户带来更加优质的观影体验。同时，我们也期待与更多优质内容提供商建立合作关系，共同推动行业发展。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=动画片">动画片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

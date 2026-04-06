@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>排行榜 - 电影空间</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+        body {
+            margin: 0;
+            padding-top: 60px;
+            background: var(--bg-dark);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 页面标题区 */
+        .section-title-bar {
+            background: linear-gradient(135deg, #ffb347 0%, #ffe4b5 50%, #ffffff 100%);
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            border-radius: 0;
+        }
+        .section-title-bar h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.8rem;
+            color: #1f1f1f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title-bar p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* 排行榜容器 */
+        .rank-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* 排行榜分类区块 */
+        .rank-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .rank-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: #fff;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rank-header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .rank-header a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            padding: 4px 12px;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.15);
+        }
+        .rank-header a:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.25);
+        }
+
+        /* 排行榜列表 */
+        .rank-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .rank-item:last-child {
+            border-bottom: none;
+        }
+        .rank-item:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .rank-num {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .rank-num.top1 {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            color: #8B4513;
+        }
+        .rank-num.top2 {
+            background: linear-gradient(135deg, #c0c0c0, #a8a8a8);
+            color: #555;
+        }
+        .rank-num.top3 {
+            background: linear-gradient(135deg, #cd7f32, #b87333);
+            color: #fff;
+        }
+        .rank-num.normal {
+            background: #f0f0f0;
+            color: #999;
+        }
+
+        .rank-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .rank-title {
+            color: var(--text-white);
+            font-size: 0.95rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-decoration: none;
+            display: block;
+        }
+        .rank-title:hover {
+            color: var(--primary-color);
+        }
+
+        .rank-meta {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .rank-poster {
+            width: 40px;
+            height: 55px;
+            border-radius: 4px;
+            object-fit: cover;
+            margin-left: 12px;
+            flex-shrink: 0;
+            background: #eee;
+        }
+
+        .rank-views {
+            font-size: 0.8rem;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+
+        /* 响应式 */
+        @media (max-width: 992px) {
+            .rank-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 页脚样式 */
+        .footer {
+            background: #d4d4d4;
+            padding: 50px 0 20px;
+            margin-top: 40px;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .footer-logo h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #525252;
+        }
+        .footer-logo p {
+            color: #525252;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        .footer-links h4 {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            color: #1f1f1f;
+        }
+        .footer-links ul {
+            list-style: none;
+        }
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+        .footer-links ul li a {
+            color: #525252;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+        .footer-links ul li a:hover {
+            color: var(--primary-color);
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #bbb;
+        }
+        .footer-bottom p {
+            color: #525252;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 992px) {
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div id="nav-container"></div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 页面标题 -->
+        <div class="section-title-bar">
+            <h1>🏆 热门排行榜</h1>
+            <p>汇集全网最热门影视作品，实时更新</p>
+        </div>
+
+        <!-- 排行榜容器 -->
+        <div class="rank-container" id="rankContainer">
+            <!-- 动态生成 -->
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=恐怖片">恐怖片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间 | <a href="admin.html" style="color: #666; text-decoration: none; font-size: 0.8rem;">管理后台</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/nav.js?v=9"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/api-adapter.js"></script>
+    <script>
+        // 排行榜数据
+        const rankData = {
+            movie: {
+                title: '电影',
+                icon: '🎬',
+                link: 'category.html?type=电影',
+                items: [
+                    { title: '流浪地球3', views: '2.3M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2655813133.webp' },
+                    { title: '热辣滚烫', views: '1.8M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '满江红', views: '1.5M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2873878030.webp' },
+                    { title: '第二十条', views: '1.2M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p288792iture3.webp' },
+                    { title: '飞驰人生2', views: '980K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2890046768.webp' },
+                    { title: '熊出没·逆转时空', views: '850K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891077364.webp' },
+                    { title: '云上的日子', views: '720K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p577505557.webp' },
+                    { title: '被我弄丢的人', views: '680K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891503638.webp' },
+                    { title: '灿烂的她', views: '620K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891095232.webp' }
+                ]
+            },
+            series: {
+                title: '电视剧',
+                icon: '📺',
+                link: 'category.html?type=国剧',
+                items: [
+                    { title: '繁花', views: '3.2M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2897937619.webp' },
+                    { title: '狂飙', views: '2.8M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885315625.webp' },
+                    { title: '漫长的季节', views: '2.1M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '庆余年2', views: '1.9M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885711323.webp' },
+                    { title: '琅琊榜', views: '1.6M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2262230249.webp' },
+                    { title: '甄嬛传', views: '1.4M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2837406725.webp' },
+                    { title: '知否知否', views: '1.2M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '都挺好', views: '980K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2890151543.webp' },
+                    { title: '我的前半生', views: '850K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2500046400.webp' }
+                ]
+            },
+            anime: {
+                title: '动漫',
+                icon: '🎭',
+                link: 'category.html?type=动漫',
+                items: [
+                    { title: '长安三万里', views: '1.5M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2889329264.webp' },
+                    { title: '斗罗大陆', views: '1.3M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '灵笼', views: '1.1M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885711323.webp' },
+                    { title: '完美世界', views: '920K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891055362.webp' },
+                    { title: '一人之下', views: '880K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891503638.webp' },
+                    { title: '星辰变', views: '780K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891095232.webp' },
+                    { title: '全职高手', views: '720K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '狐妖小红娘', views: '680K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2262230249.webp' },
+                    { title: '刺客伍六七', views: '620K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891055362.webp' }
+                ]
+            },
+            variety: {
+                title: '综艺',
+                icon: '🎤',
+                link: 'category.html?type=综艺',
+                items: [
+                    { title: '歌手2024', views: '4.2M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891503638.webp' },
+                    { title: '奔跑吧', views: '2.6M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '极限挑战', views: '2.1M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891095232.webp' },
+                    { title: '向往的生活', views: '1.8M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2889313876.webp' },
+                    { title: '王牌对王牌', views: '1.5M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891055362.webp' },
+                    { title: '青春有你', views: '1.2M', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891503638.webp' },
+                    { title: '吐槽大会', views: '980K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2885238129.webp' },
+                    { title: '奇葩说', views: '850K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2891095232.webp' },
+                    { title: '明星大侦探', views: '780K', poster: 'https://img1.doubanio.com/view/photo/s_ratio_poster/public/p2889313876.webp' }
+                ]
+            }
+        };
+
+        // 渲染排行榜
+        function renderRankList() {
+            const container = document.getElementById('rankContainer');
+            let html = '';
+
+            for (const key in rankData) {
+                const category = rankData[key];
+                html += `
+                    <div class="rank-section">
+                        <div class="rank-header">
+                            <h2>${category.icon} ${category.title}排行榜</h2>
+                            <a href="${category.link}">更多 &gt;</a>
+                        </div>
+                        <ul class="rank-list">
+                `;
+
+                category.items.forEach((item, index) => {
+                    const numClass = index === 0 ? 'top1' : index === 1 ? 'top2' : index === 2 ? 'top3' : 'normal';
+                    html += `
+                        <li class="rank-item" onclick="goToDetail('${item.title}')">
+                            <span class="rank-num ${numClass}">${index + 1}</span>
+                            <div class="rank-info">
+                                <a href="detail.html?title=${encodeURIComponent(item.title)}" class="rank-title">${item.title}</a>
+                                <div class="rank-meta">主演：张三、李四、王五</div>
+                            </div>
+                            <span class="rank-views">${item.views}</span>
+                            <img class="rank-poster" src="${item.poster}" alt="${item.title}" onerror="this.style.display='none'">
+                        </li>
+                    `;
+                });
+
+                html += `
+                        </ul>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // 跳转详情
+        function goToDetail(title) {
+            window.location.href = `detail.html?title=${encodeURIComponent(title)}`;
+        }
+
+        // 页面加载时渲染
+        renderRankList();
+    </script>
+</body>
+</html>

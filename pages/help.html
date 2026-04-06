@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帮助中心 - 电影空间</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --primary-dark: #b2070f;
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --bg-light: #f5f5f5;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        /* 顶部导航 */
+        .header { background: #fff; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-gray); transition: var(--transition); }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        /* 页面标题 */
+        .page-header { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: #fff; padding: 60px 0; text-align: center; }
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .page-header p { opacity: 0.9; font-size: 1.1rem; }
+        /* 内容区域 */
+        .content-section { background: #fff; padding: 60px 0; margin-top: -30px; border-radius: 8px; box-shadow: var(--shadow); }
+        .content-box { background: #fff; padding: 40px; border-radius: 8px; }
+        .content-box h2 { color: var(--primary-color); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-color); }
+        .content-box h3 { color: var(--text-dark); font-size: 1.15rem; margin: 25px 0 15px; }
+        .content-box p { margin-bottom: 15px; color: var(--text-gray); font-size: 1rem; line-height: 1.8; }
+        .content-box ul { margin: 15px 0 15px 30px; color: var(--text-gray); }
+        .content-box ul li { margin-bottom: 8px; }
+        /* FAQ折叠面板 */
+        .faq-list { margin-top: 20px; }
+        .faq-item { border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 15px; overflow: hidden; }
+        .faq-question { background: var(--bg-light); padding: 18px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: var(--transition); }
+        .faq-question:hover { background: #eee; }
+        .faq-question h4 { color: var(--text-dark); font-size: 1rem; font-weight: 500; }
+        .faq-question .arrow { transition: var(--transition); }
+        .faq-item.active .faq-question { background: var(--primary-color); color: #fff; }
+        .faq-item.active .faq-question h4 { color: #fff; }
+        .faq-item.active .arrow { transform: rotate(180deg); }
+        .faq-answer { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .faq-item.active .faq-answer { max-height: 300px; padding: 20px; }
+        .faq-answer p { margin: 0; color: var(--text-gray); }
+        /* 搜索框 */
+        .search-box { display: flex; gap: 10px; margin-bottom: 30px; }
+        .search-box input { flex: 1; padding: 12px 20px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 1rem; }
+        .search-box input:focus { outline: none; border-color: var(--primary-color); }
+        .search-box button { padding: 12px 30px; background: var(--primary-color); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: var(--transition); }
+        .search-box button:hover { background: var(--primary-dark); }
+        /* 页脚 */
+        .footer { background: #d4d4d4; padding: 50px 0 20px; margin-top: 60px; }
+        .footer-content { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+        .footer-logo h2 { font-size: 1.5rem; margin-bottom: 15px; color: #525252; }
+        .footer-logo p { color: #525252; font-size: 0.85rem; line-height: 1.8; }
+        .footer-links h4 { font-size: 1rem; margin-bottom: 15px; color: #1f1f1f; }
+        .footer-links ul { list-style: none; }
+        .footer-links ul li { margin-bottom: 10px; }
+        .footer-links ul li a { color: #525252; font-size: 0.9rem; transition: var(--transition); text-decoration: none; }
+        .footer-links ul li a:hover { color: var(--primary-color); }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid #bbb; }
+        .footer-bottom p { color: #525252; font-size: 0.85rem; margin-bottom: 5px; }
+        @media (max-width: 768px) {
+            .footer-content { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+            .page-header h1 { font-size: 1.8rem; }
+            .search-box { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">电影空间</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="latest50.html">最新50部</a></li>
+                    <li><a href="category.html?type=电影">电影</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="contact.html">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <div class="container">
+            <h1>帮助中心</h1>
+            <p>常见问题解答与使用指南</p>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <section class="content-section">
+        <div class="container">
+            <div class="content-box">
+                <h2>常见问题 (FAQ)</h2>
+                
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>电影空间是什么类型的网站？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>电影空间是一个影视资源导航网站，我们整合互联网上的优质影视资源，为用户提供便捷的观影指引服务。您可以通过我们快速找到各类影视资源。</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>如何搜索想看的电影？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>您可以使用页面顶部的搜索框输入电影名称进行搜索，也可以通过分类导航浏览不同类型的影视内容，如喜剧片、动作片、科幻片等。</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>点击资源后为什么打不开？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>我们的资源来自第三方网站，如果遇到无法访问的情况，可能是：1) 第三方网站临时维护；2) 资源链接已失效；3) 网络问题。建议您稍后再试或尝试其他资源。</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>网站上的资源是否收费？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>电影空间本身不收取任何费用。我们只是一个导航平台，资源均来自第三方网站。部分第三方网站可能会收取会员费用，这与本站无关。</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>如何收藏喜欢的电影？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>点击任意电影卡片进入详情页，点击"收藏"按钮即可将电影添加到收藏夹。收藏数据会保存在您浏览器的本地存储中。</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>为什么有些电影显示无法播放？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>影视资源可能因版权问题、地区限制或技术原因无法播放。我们会尽量更新可用资源，但无法保证所有资源都能正常播放。</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <h4>如何反馈问题或建议？</h4>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="faq-answer">
+                            <p>您可以通过"联系我们"页面中的联系方式反馈问题，我们会认真对待每一条建议，不断改进用户体验。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>使用技巧</h2>
+                <h3>快捷键</h3>
+                <ul>
+                    <li><strong>ESC</strong> - 关闭弹窗</li>
+                    <li><strong>搜索框</strong> - 支持模糊搜索，输入部分名称即可匹配</li>
+                </ul>
+
+                <h3>分类浏览</h3>
+                <p>您可以通过顶部导航的分类链接快速找到感兴趣的内容。我们提供以下分类：</p>
+                <ul>
+                    <li>电影：喜剧片、动作片、科幻片、悬疑片、动画片等</li>
+                    <li>国剧：热门电视剧、网剧</li>
+                    <li>综艺：各类综艺节目</li>
+                    <li>动漫：国产动漫、日本动漫</li>
+                </ul>
+
+                <h2>联系我们</h2>
+                <p>如果在帮助中心没有找到您想要的答案，欢迎通过以下方式联系我们：</p>
+                <ul>
+                    <li>邮箱：contact@mspaces.top / contact@wlentech.com</li>
+                    <li>工作时间：周一至周五 9:00-18:00</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=动画片">动画片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // FAQ折叠功能
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                const wasActive = item.classList.contains('active');
+                
+                // 关闭所有
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                
+                // 如果之前没有打开，则打开当前
+                if (!wasActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

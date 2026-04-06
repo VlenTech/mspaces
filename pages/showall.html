@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影片列表 - 电影空间</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+        /* 基础样式已从styles.css共享 */
+
+        /* 为固定导航栏留出空间 */
+        .main-content {
+            padding-top: 80px;
+        }
+
+        /* 广告卡片轮播样式 - 覆盖banner.js默认样式 */
+        .ad-carousel-container {
+            margin-top: 0px !important;
+        }
+
+        /* 筛选区域 */
+        .filter-section {
+            margin-top: 10px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 15px 20px;
+            margin-bottom: 10px;
+        }
+
+        .bottom-float-ad {
+            position: fixed; bottom: 20px; right: 20px; z-index: 999;
+            max-width: 300px; background: white; border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+            animation: slideInUp 0.5s ease;
+        }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        .bottom-float-ad a { display: block; text-decoration: none; }
+        .bottom-float-ad .float-img { width: 100%; height: 150px; object-fit: cover; }
+        .bottom-float-ad .float-content { padding: 12px; }
+        .bottom-float-ad .float-content h4 { color: #333; font-size: 0.95rem; margin-bottom: 4px; }
+        .bottom-float-ad .float-content p { color: #666; font-size: 0.8rem; }
+        .bottom-float-ad .close-btn {
+            position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.5);
+            color: white; border: none; border-radius: 50%; width: 22px; height: 22px;
+            cursor: pointer; font-size: 12px;
+        }
+        .bottom-float-ad .close-btn:hover { background: rgba(0,0,0,0.7); }
+        .float-ad-position { position: relative; }
+        .filter-section { position: relative; }
+        .filter-close-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-gray);
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+        .filter-close-btn:hover { background: var(--bg-hover); color: var(--text-white); }
+        .filter-block {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 6px;
+        }
+        .filter-block:last-child {
+            margin-bottom: 0;
+        }
+        .filter-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+            height: 28px;
+            background: transparent;
+            color: var(--text-white);
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 4px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            padding: 0 8px;
+        }
+        .filter-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .filter-item {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .filter-item:hover { background: var(--bg-hover); color: var(--text-white); }
+        .filter-item.active { background: var(--primary-color); color: #fff; }
+        .result-count {
+            margin-left: auto;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            line-height: 28px;
+        }
+
+        /* 影片列表父容器卡片 */
+        .movie-section-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* 影片网格 */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .movie-card {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-card);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .movie-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        .movie-poster { position: relative; aspect-ratio: 2/3; overflow: hidden; }
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        .movie-card:hover .movie-poster img { transform: scale(1.05); }
+        .movie-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 10px 10px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+        }
+        .movie-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+        .movie-meta { font-size: 0.75rem; color: #fff; }
+        .movie-director { font-size: 0.75rem; color: #c0c0c0; margin-top: 2px; }
+        .movie-actors { font-size: 0.75rem; color: #c0c0c0; margin-top: 2px; }
+        .episode-tag {
+            font-size: 0.7rem;
+            color: #fff;
+            background: rgba(76, 175, 80, 0.85);
+            padding: 1px 6px;
+            border-radius: 3px;
+            margin-left: 6px;
+            font-weight: 400;
+        }
+        .movie-rating {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary-color);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .movie-tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+        .movie-episode {
+            position: absolute;
+            bottom: 60px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+        .movie-info { padding: 12px; }
+        .movie-director {
+            font-size: 0.75rem;
+            color: #c0c0c0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 60px;
+        }
+        .page-btn {
+            padding: 8px 16px;
+            border-radius: 3px;
+            background: var(--bg-card);
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        .page-btn:hover, .page-btn.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .page-btn:disabled:not(.active) { opacity: 0.5; pointer-events: none; background: #888; color: #ccc; border-color: #888; }
+
+        /* 页脚 */
+        .footer {
+            background: #d4d4d4;
+            padding: 30px 0;
+            margin-top: auto;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .footer-links { display: flex; gap: 20px; }
+        .footer-link { color: #525252; font-size: 0.9rem; transition: var(--transition); }
+        .footer-link:hover { color: var(--primary-color); }
+        .footer-copyright { color: #1f1f1f; font-size: 0.85rem; text-align: right; }
+
+        /* 响应式 */
+        @media (max-width: 1200px) { .movie-grid { grid-template-columns: repeat(5, 1fr); } }
+        @media (max-width: 992px) {
+            .movie-grid { grid-template-columns: repeat(4, 1fr); }
+            .search-box { display: none; }
+            .result-count { margin-left: 0; width: 100%; margin-top: 10px; }
+        }
+        @media (max-width: 768px) {
+            .movie-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            body { padding-bottom: 70px; }
+            .filter-section { padding: 12px 15px; }
+            .main-nav { display: none; }
+        }
+        @media (max-width: 480px) {
+            .movie-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .movie-info { padding: 8px; }
+            .movie-title { font-size: 0.85rem; }
+        }
+    </style>
+    <script src="banner.js"></script>
+    <script src="js/nav.js?v=9"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/api-adapter.js"></script>
+</head>
+<body>
+    <!-- 主内容 -->
+    <main class="main-content container">
+        <!-- 筛选区域 -->
+        <section class="filter-section">
+            <button class="filter-close-btn" onclick="toggleFilterSection()">&times;</button>
+            <!-- 频道 -->
+            <div class="filter-block">
+                <span class="filter-title">频道</span>
+                <div class="filter-items" id="channelFilter">
+                    <span class="filter-item active" data-channel="all">全部</span>
+                    <span class="filter-item" data-channel="电影">电影</span>
+                    <span class="filter-item" data-channel="连续剧">连续剧</span>
+                    <span class="filter-item" data-channel="综艺">综艺</span>
+                    <span class="filter-item" data-channel="纪录片">纪录片</span>
+                    <span class="filter-item" data-channel="动漫">动漫</span>
+                    <span class="filter-item" data-channel="短剧">短剧</span>
+                </div>
+            </div>
+            
+            <!-- 分类 -->
+            <div class="filter-block">
+                <span class="filter-title">分类</span>
+                <div class="filter-items" id="categoryFilter">
+                    <span class="filter-item active" data-category="all">全部</span>
+                    <span class="filter-item" data-category="动作片">动作片</span>
+                    <span class="filter-item" data-category="喜剧片">喜剧片</span>
+                    <span class="filter-item" data-category="爱情片">爱情片</span>
+                    <span class="filter-item" data-category="科幻片">科幻片</span>
+                    <span class="filter-item" data-category="恐怖片">恐怖片</span>
+                    <span class="filter-item" data-category="剧情片">剧情片</span>
+                    <span class="filter-item" data-category="战争片">战争片</span>
+                    <span class="filter-item" data-category="冒险片">冒险片</span>
+                    <span class="filter-item" data-category="悬疑片">悬疑片</span>
+                </div>
+            </div>
+            
+            <!-- 地区 -->
+            <div class="filter-block">
+                <span class="filter-title">地区</span>
+                <div class="filter-items" id="areaFilter">
+                    <span class="filter-item active" data-area="all">全部</span>
+                    <span class="filter-item" data-area="中国大陆">中国大陆</span>
+                    <span class="filter-item" data-area="香港">香港</span>
+                    <span class="filter-item" data-area="台湾">台湾</span>
+                    <span class="filter-item" data-area="美国">美国</span>
+                    <span class="filter-item" data-area="法国">法国</span>
+                    <span class="filter-item" data-area="英国">英国</span>
+                    <span class="filter-item" data-area="日本">日本</span>
+                    <span class="filter-item" data-area="韩国">韩国</span>
+                    <span class="filter-item" data-area="德国">德国</span>
+                    <span class="filter-item" data-area="泰国">泰国</span>
+                    <span class="filter-item" data-area="印度">印度</span>
+                    <span class="filter-item" data-area="意大利">意大利</span>
+                    <span class="filter-item" data-area="西班牙">西班牙</span>
+                    <span class="filter-item" data-area="加拿大">加拿大</span>
+                    <span class="filter-item" data-area="其他">其他</span>
+                </div>
+            </div>
+            
+            <!-- 年代 -->
+            <div class="filter-block">
+                <span class="filter-title">年代</span>
+                <div class="filter-items" id="yearFilter">
+                    <span class="filter-item active" data-year="all">全部</span>
+                    <span class="filter-item" data-year="2026">2026</span>
+                    <span class="filter-item" data-year="2025">2025</span>
+                    <span class="filter-item" data-year="2024">2024</span>
+                    <span class="filter-item" data-year="2023">2023</span>
+                    <span class="filter-item" data-year="2022">2022</span>
+                    <span class="filter-item" data-year="2021">2021</span>
+                    <span class="filter-item" data-year="2020">2020</span>
+                    <span class="filter-item" data-year="2019">2019</span>
+                    <span class="filter-item" data-year="2018">2018</span>
+                    <span class="filter-item" data-year="2017">2017</span>
+                    <span class="filter-item" data-year="2016">2016</span>
+                    <span class="filter-item" data-year="2015">2015</span>
+                    <span class="filter-item" data-year="2010-2014">2010-2014</span>
+                    <span class="filter-item" data-year="2000-2009">2000-2009</span>
+                    <span class="filter-item" data-year="1990-1999">1990-1999</span>
+                    <span class="filter-item" data-year="1980-1989">1980-1989</span>
+                    <span class="filter-item" data-year="1900-1979">更早</span>
+                </div>
+            </div>
+            
+            <!-- TAG -->
+            <div class="filter-block">
+                <span class="filter-title">TAG</span>
+                <div class="filter-items" id="tagFilter">
+                    <span class="filter-item active" data-tag="all">全部</span>
+                    <span class="filter-item" data-tag="喜剧">喜剧</span>
+                    <span class="filter-item" data-tag="爱情">爱情</span>
+                    <span class="filter-item" data-tag="恐怖">恐怖</span>
+                    <span class="filter-item" data-tag="动作">动作</span>
+                    <span class="filter-item" data-tag="科幻">科幻</span>
+                    <span class="filter-item" data-tag="剧情">剧情</span>
+                    <span class="filter-item" data-tag="战争">战争</span>
+                    <span class="filter-item" data-tag="警匪">警匪</span>
+                    <span class="filter-item" data-tag="犯罪">犯罪</span>
+                    <span class="filter-item" data-tag="动画">动画</span>
+                    <span class="filter-item" data-tag="奇幻">奇幻</span>
+                    <span class="filter-item" data-tag="武侠">武侠</span>
+                    <span class="filter-item" data-tag="冒险">冒险</span>
+                    <span class="filter-item" data-tag="枪战">枪战</span>
+                    <span class="filter-item" data-tag="悬疑">悬疑</span>
+                    <span class="filter-item" data-tag="惊悚">惊悚</span>
+                    <span class="filter-item" data-tag="经典">经典</span>
+                    <span class="filter-item" data-tag="青春">青春</span>
+                    <span class="filter-item" data-tag="文艺">文艺</span>
+                    <span class="filter-item" data-tag="古装">古装</span>
+                    <span class="filter-item" data-tag="历史">历史</span>
+                    <span class="filter-item" data-tag="运动">运动</span>
+                    <span class="filter-item" data-tag="儿童">儿童</span>
+                </div>
+            </div>
+            
+            <!-- 豆瓣评分 -->
+            <div class="filter-block">
+                <span class="filter-title">评分</span>
+                <div class="filter-items" id="ratingFilter">
+                    <span class="filter-item active" data-rating="all">全部</span>
+                    <span class="filter-item" data-rating="5below">5分以下</span>
+                    <span class="filter-item" data-rating="5-6">5~6分</span>
+                    <span class="filter-item" data-rating="6-7">6~7分</span>
+                    <span class="filter-item" data-rating="7-8">7~8分</span>
+                    <span class="filter-item" data-rating="8above">8分以上</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 影片列表容器 -->
+        <div class="movie-section-card">
+            <!-- 影片网格 -->
+            <section class="movie-grid" id="movieGrid"></section>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </main>
+
+    <!-- 底部浮动广告 -->
+    <div id="bottomFloatAd" class="bottom-float-ad" style="display: none;">
+        <div class="float-ad-position">
+            <button class="close-btn" onclick="closeFloatAd()">×</button>
+            <div id="floatAdContent"></div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-copyright">© 2024 电影空间 - 仅供学习交流使用</div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 影片数据
+        const allMovies = [
+            { id: 1, title: "流浪地球", year: 2024, country: "中国大陆", genre: ["科幻", "冒险"], rating: 9.2, poster: "https://picsum.photos/seed/movie1/400/600", category: "电影", director: "郭帆", actors: ["吴京", "屈楚萧", "赵今麦"], description: "太阳即将毁灭，人类在地球表面建造出巨大的推进器，寻找新家园。", quality: "4K" },
+            { id: 2, title: "热辣滚烫", year: 2024, country: "中国大陆", genre: ["喜剧", "剧情"], rating: 8.5, poster: "https://picsum.photos/seed/movie2/400/600", category: "电影", director: "贾玲", actors: ["贾玲", "雷佳音", "张海宇"], description: "乐莹决定减肥，经历了一年四季的艰辛。", quality: "HD" },
+            { id: 3, title: "满江红", year: 2024, country: "中国大陆", genre: ["喜剧", "悬疑"], rating: 8.3, poster: "https://picsum.photos/seed/movie3/400/600", category: "电影", director: "张艺谋", actors: ["沈腾", "易烊千玺", "张译"], description: "张艺谋执导的古装悬疑喜剧。", quality: "4K" },
+            { id: 4, title: "第二十条", year: 2024, country: "中国大陆", genre: ["剧情", "喜剧"], rating: 8.7, poster: "https://picsum.photos/seed/movie4/400/600", category: "电影", director: "张艺谋", actors: ["雷佳音", "马丽", "赵丽颖"], description: "雷佳音、马丽主演的法律题材喜剧。", quality: "HD" },
+            { id: 5, title: "飞驰人生2", year: 2024, country: "中国大陆", genre: ["喜剧", "动作"], rating: 8.6, poster: "https://picsum.photos/seed/movie5/400/600", category: "电影", director: "韩寒", actors: ["沈腾", "尹正", "张本煜"], description: "沈腾、尹正主演的运动喜剧片。", quality: "HD" },
+            { id: 6, title: "熊出没·逆转时空", year: 2024, country: "中国大陆", genre: ["动画", "喜剧"], rating: 8.4, poster: "https://picsum.photos/seed/movie6/400/600", category: "动漫", director: "林汇达", actors: ["张伟", "谭笑"], description: "光头强为证明自己不是失败者，意外开启时空穿越。" },
+            { id: 7, title: "年会不能停", year: 2024, country: "中国大陆", genre: ["喜剧"], rating: 8.8, poster: "https://picsum.photos/seed/movie7/400/600", category: "电影", director: "董润年", actors: ["大鹏", "白客", "庄达菲"], description: "大鹏、白客主演的打工人喜剧。" },
+            { id: 8, title: "八角笼中", year: 2023, country: "中国大陆", genre: ["剧情", "动作"], rating: 8.7, poster: "https://picsum.photos/seed/movie8/400/600", category: "电影", director: "王宝强", actors: ["王宝强", "陈永胜", "史彭元"], description: "王宝强执导并主演的格斗电影。" },
+            { id: 9, title: "孤注一掷", year: 2023, country: "中国大陆", genre: ["剧情", "犯罪"], rating: 8.5, poster: "https://picsum.photos/seed/movie9/400/600", category: "电影", director: "申奥", actors: ["张艺兴", "金晨", "咏梅"], description: "张艺兴、金晨主演的反诈题材电影。" },
+            { id: 10, title: "消失的她", year: 2023, country: "中国大陆", genre: ["悬疑", "犯罪"], rating: 8.6, poster: "https://picsum.photos/seed/movie10/400/600", category: "电影", director: "陈思诚", actors: ["朱一龙", "倪妮", "文咏珊"], description: "朱一龙、倪妮主演的悬疑犯罪片。" },
+            { id: 11, title: "长安三万里", year: 2023, country: "中国大陆", genre: ["动画", "历史"], rating: 9.1, poster: "https://picsum.photos/seed/movie11/400/600", category: "动漫", director: "谢君伟", actors: ["动画电影", "李白", "高适"], description: "追光动画出品的唐诗题材动画电影。" },
+            { id: 12, title: "繁花", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], rating: 9.2, poster: "https://picsum.photos/seed/movie13/400/600", category: "连续剧", director: "王家卫", actors: ["胡歌", "马伊琍", "唐嫣"], description: "王家卫执导的首部电视剧，胡歌主演。" },
+            { id: 13, title: "狂飙", year: 2023, country: "中国大陆", genre: ["剧情", "犯罪"], rating: 9.1, poster: "https://picsum.photos/seed/movie14/400/600", category: "连续剧", director: "徐纪周", actors: ["张译", "张颂文", "李一桐"], description: "张译、张颂文主演的现象级扫黑剧。" },
+            { id: 14, title: "漫长的季节", year: 2023, country: "中国大陆", genre: ["剧情", "悬疑"], rating: 9.3, poster: "https://picsum.photos/seed/movie15/400/600", category: "连续剧", director: "辛爽", actors: ["范伟", "秦昊", "陈明昊"], description: "范伟、秦昊主演的年代悬疑剧。" },
+            { id: 15, title: "庆余年", year: 2019, country: "中国大陆", genre: ["古装", "剧情"], rating: 9.0, poster: "https://picsum.photos/seed/movie16/400/600", category: "连续剧", director: "孙浩", actors: ["张若昀", "李沁", "陈道明"], description: "张若昀、李沁主演的古装权谋剧。" },
+            { id: 16, title: "甄嬛传", year: 2011, country: "中国大陆", genre: ["古装", "剧情"], rating: 9.4, poster: "https://picsum.photos/seed/movie17/400/600", category: "连续剧", director: "郑晓龙", actors: ["孙俪", "陈建斌", "蔡少芬"], description: "孙俪、陈建斌主演的现象级宫斗剧。" },
+            { id: 17, title: "琅琊榜", year: 2015, country: "中国大陆", genre: ["古装", "武侠"], rating: 9.3, poster: "https://picsum.photos/seed/movie18/400/600", category: "连续剧", director: "孔笙", actors: ["胡歌", "刘涛", "王凯"], description: "胡歌、刘涛主演的古装权谋剧。" },
+            { id: 18, title: "斗罗大陆", year: 2021, country: "中国大陆", genre: ["动画", "奇幻"], rating: 8.9, poster: "https://picsum.photos/seed/movie19/400/600", category: "动漫", director: "沈乐平", actors: ["动画电影", "唐三", "小舞"], description: "改编自唐家三少同名小说。" },
+            { id: 19, title: "灵笼", year: 2019, country: "中国大陆", genre: ["动画", "科幻"], rating: 8.8, poster: "https://picsum.photos/seed/movie20/400/600", category: "动漫", director: "董协", actors: ["动画电影", "马克", "冉冰"], description: "原创科幻末日题材动画。" },
+            { id: 20, title: "封神第一部", year: 2023, country: "中国大陆", genre: ["奇幻", "战争"], rating: 8.4, poster: "https://picsum.photos/seed/movie12/400/600", category: "电影", director: "乌尔善", actors: ["费翔", "李雪健", "黄渤"], description: "乌尔善执导的神话史诗电影。" }
+        ];
+
+        // 分页配置
+        const pageSize = 50;
+        let currentPage = 1;
+        let currentChannel = 'all';
+        let currentCategory = 'all';
+        let currentArea = 'all';
+        let currentYear = 'all';
+        let currentTag = 'all';
+        let currentRating = 'all';
+
+        // 获取URL参数
+        function getUrlParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+
+        // 初始化筛选
+        function initFilters() {
+            const channel = getUrlParam('channel');
+            if (channel) {
+                currentChannel = channel;
+                document.querySelectorAll('#channelFilter .filter-item').forEach(item => {
+                    item.classList.toggle('active', item.dataset.channel === channel);
+                });
+            }
+        }
+
+        // 筛选影片
+        function filterMovies() {
+            return allMovies.filter(movie => {
+                if (currentChannel !== 'all' && movie.category !== currentChannel) return false;
+                if (currentCategory !== 'all' && !movie.genre.some(g => g.includes(currentCategory.replace('片', '')))) return false;
+                if (currentArea !== 'all' && movie.country !== currentArea) return false;
+                if (currentYear !== 'all') {
+                    const year = movie.year;
+                    if (currentYear === '2010-2014' && (year < 2010 || year > 2014)) return false;
+                    if (currentYear === '2000-2009' && (year < 2000 || year > 2009)) return false;
+                    if (currentYear === '1990-1999' && (year < 1990 || year > 1999)) return false;
+                    if (currentYear === '1980-1989' && (year < 1980 || year > 1989)) return false;
+                    if (currentYear === '1900-1979' && year >= 1980) return false;
+                    if (!isNaN(parseInt(currentYear)) && year !== parseInt(currentYear)) return false;
+                }
+                if (currentTag !== 'all' && !movie.genre.some(g => g.includes(currentTag))) return false;
+                if (currentRating !== 'all') {
+                    const r = movie.rating;
+                    if (currentRating === '5below' && r >= 5) return false;
+                    if (currentRating === '5-6' && (r < 5 || r >= 6)) return false;
+                    if (currentRating === '6-7' && (r < 6 || r >= 7)) return false;
+                    if (currentRating === '7-8' && (r < 7 || r >= 8)) return false;
+                    if (currentRating === '8above' && r < 8) return false;
+                }
+                return true;
+            });
+        }
+
+        // 渲染影片网格
+        function renderMovies() {
+            const filtered = filterMovies();
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageMovies = filtered.slice(start, end);
+
+            const grid = document.getElementById('movieGrid');
+            grid.innerHTML = pageMovies.map(movie => `
+                <div class="movie-card" onclick="location.href='detail.html?id=${movie.id}'">
+                    <div class="movie-poster">
+                        <img src="${movie.poster}" alt="${movie.title}" loading="lazy">
+                        <span class="movie-rating">${movie.rating.toFixed(1)}</span>
+                        <span class="movie-tag">${movie.quality || 'HD'}</span>
+                        <div class="movie-overlay">
+                            <div class="movie-title">${movie.title}${movie.category === '连续剧' ? '<span class="episode-tag">全剧</span>' : ''}</div>
+                            <div class="movie-meta">${movie.year} ${movie.country}</div>
+                            <div class="movie-director">导演: ${movie.director}</div>
+                            <div class="movie-actors">主演: ${movie.actors.slice(0,3).join('、')}等</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            renderPagination(filtered.length);
+        }
+
+        // 渲染分页
+        function renderPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            const pagination = document.getElementById('pagination');
+            if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+
+            let html = `<button class="page-btn" ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">上一页</button>`;
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === currentPage - 3 || i === currentPage + 3) {
+                    html += `<span style="color: #666;">...</span>`;
+                }
+            }
+            html += `<button class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">下一页</button>`;
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            const totalPages = Math.ceil(filterMovies().length / pageSize);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderMovies();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 切换筛选区域显示/隐藏
+        function toggleFilterSection() {
+            const filterSection = document.querySelector('.filter-section');
+            filterSection.style.display = filterSection.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 绑定筛选事件
+        function bindFilterEvents() {
+            ['channel', 'category', 'area', 'year', 'tag', 'rating'].forEach(type => {
+                document.querySelectorAll(`#${type}Filter .filter-item`).forEach(item => {
+                    item.addEventListener('click', () => {
+                        document.querySelectorAll(`#${type}Filter .filter-item`).forEach(t => t.classList.remove('active'));
+                        item.classList.add('active');
+                        window[`current${type.charAt(0).toUpperCase() + type.slice(1)}`] = item.dataset[type];
+                        currentPage = 1;
+                        renderMovies();
+                    });
+                });
+            });
+
+            // 搜索功能
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+
+            function performSearch() {
+                const keyword = searchInput.value.trim().toLowerCase();
+                if (keyword) {
+                    const filtered = allMovies.filter(movie =>
+                        movie.title.toLowerCase().includes(keyword) ||
+                        movie.director.toLowerCase().includes(keyword) ||
+                        movie.actors.some(a => a.toLowerCase().includes(keyword))
+                    );
+                    const grid = document.getElementById('movieGrid');
+                    grid.innerHTML = filtered.map(movie => `
+                        <div class="movie-card" onclick="location.href='detail.html?id=${movie.id}'">
+                            <div class="movie-poster">
+                                <img src="${movie.poster}" alt="${movie.title}" loading="lazy">
+                                <span class="movie-rating">${movie.rating.toFixed(1)}</span>
+                                <span class="movie-tag">${movie.category}</span>
+                                <div class="movie-overlay">
+                                    <div class="movie-title">${movie.title}</div>
+                                    <div class="movie-meta">${movie.year} ${movie.country}</div>
+                                </div>
+                            </div>
+                            <div class="movie-info">
+                                <div class="movie-director">导演: ${movie.director}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    document.getElementById('pagination').innerHTML = '';
+                }
+            }
+
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') performSearch(); });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initFilters();
+            renderMovies();
+            bindFilterEvents();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 电影空间</title>
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --primary-hover: #c00812;
+            --bg-dark: #141414;
+            --bg-sidebar: #1a1a1a;
+            --bg-card: #1f1f1f;
+            --bg-table: #222222;
+            --text-white: #ffffff;
+            --text-gray: #b3b3b3;
+            --border-color: #333333;
+            --radius: 8px;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #17a2b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 220px;
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid var(--border-color);
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo h2 {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+        }
+
+        .sidebar-logo p {
+            color: var(--text-gray);
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 5px;
+        }
+
+        .nav-section-title {
+            color: var(--text-gray);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 8px 20px 4px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: var(--text-gray);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(229, 9, 20, 0.1);
+            color: var(--primary-color);
+        }
+
+        .nav-item .icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+        }
+
+        .logout-btn:hover { color: var(--danger); }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: 220px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-secondary {
+            background: #333;
+            color: var(--text-white);
+        }
+
+        .btn-secondary:hover { background: #404040; }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover { background: #c82333; }
+
+        .btn-edit {
+            background: var(--info);
+            color: white;
+            padding: 5px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit:hover { background: #138496; }
+
+        .content-area {
+            padding: 25px;
+            flex: 1;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border-left: 4px solid;
+        }
+
+        .stat-card:nth-child(1) { border-color: var(--primary-color); }
+        .stat-card:nth-child(2) { border-color: var(--success); }
+        .stat-card:nth-child(3) { border-color: var(--warning); }
+        .stat-card:nth-child(4) { border-color: var(--info); }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-white);
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            color: var(--success);
+            margin-top: 5px;
+        }
+
+        /* 页面视图 */
+        .page-view { display: none; }
+        .page-view.active { display: block; }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .toolbar input[type="text"] {
+            padding: 8px 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-white);
+            font-size: 0.9rem;
+            width: 260px;
+        }
+
+        .toolbar input:focus { outline: none; border-color: var(--primary-color); }
+
+        .toolbar select {
+            padding: 8px 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-white);
+            font-size: 0.9rem;
+        }
+
+        .toolbar select:focus { outline: none; border-color: var(--primary-color); }
+
+        /* 表格 */
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #2a2a2a;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            font-weight: 600;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+        tbody tr:last-child { border-bottom: none; }
+
+        tbody td {
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-movie { background: rgba(229,9,20,0.2); color: #ff6b6b; }
+        .badge-drama { background: rgba(23,162,184,0.2); color: #5bc0de; }
+        .badge-variety { background: rgba(255,193,7,0.2); color: #ffc107; }
+        .badge-anime { background: rgba(40,167,69,0.2); color: #5cb85c; }
+        .badge-short { background: rgba(150,100,255,0.2); color: #bf94ff; }
+
+        /* 分页 */
+        .table-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: #2a2a2a;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        .page-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .page-btns button {
+            padding: 5px 12px;
+            background: #333;
+            border: none;
+            border-radius: 5px;
+            color: var(--text-white);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .page-btns button:hover { background: var(--primary-color); }
+        .page-btns button.active { background: var(--primary-color); }
+
+        /* 模态框 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h3 { font-size: 1.2rem; }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover { color: var(--text-white); }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #2a2a2a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-white);
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-group textarea { resize: vertical; min-height: 80px; }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 20px 30px;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+            background: var(--bg-card);
+        }
+        
+        /* 表单内容区域滚动 */
+        #movieForm {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 30px;
+        }
+
+        .poster-preview {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #333;
+        }
+
+        .rating-star { color: #ffc107; }
+        .action-btns { display: flex; gap: 8px; }
+
+        /* 批量操作 */
+        .bulk-bar {
+            display: none;
+            background: rgba(229,9,20,0.1);
+            border: 1px solid rgba(229,9,20,0.3);
+            border-radius: 6px;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bulk-bar.show { display: flex; }
+
+        .bulk-bar span { color: var(--primary-color); font-size: 0.9rem; }
+
+        /* 搜索高亮 */
+        mark { background: rgba(229,9,20,0.3); color: var(--text-white); border-radius: 2px; }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-gray);
+        }
+
+        .empty-state svg { margin-bottom: 15px; opacity: 0.3; }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar-logo p, .nav-section-title, .nav-item span { display: none; }
+            .main-content { margin-left: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <h2>电影空间</h2>
+        <p>管理后台</p>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <div class="nav-section-title">概览</div>
+            <button class="nav-item active" onclick="switchPage('dashboard')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                </svg>
+                <span>仪表盘</span>
+            </button>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">内容管理</div>
+            <button class="nav-item" onclick="switchPage('movies')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                    <line x1="7" y1="2" x2="7" y2="22"></line>
+                    <line x1="17" y1="2" x2="17" y2="22"></line>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <line x1="2" y1="7" x2="7" y2="7"></line>
+                    <line x1="2" y1="17" x2="7" y2="17"></line>
+                    <line x1="17" y1="17" x2="22" y2="17"></line>
+                    <line x1="17" y1="7" x2="22" y2="7"></line>
+                </svg>
+                <span>影视管理</span>
+            </button>
+            <button class="nav-item" onclick="switchPage('categories')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 6h18M3 12h18M3 18h18"></path>
+                </svg>
+                <span>分类管理</span>
+            </button>
+            <button class="nav-item" onclick="switchPage('recommend')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>推荐管理</span>
+            </button>
+            <button class="nav-item" onclick="switchPage('links')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>外部链接</span>
+            </button>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">数据统计</div>
+            <button class="nav-item" onclick="switchPage('statistics')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>数据统计</span>
+            </button>
+            <button class="nav-item" onclick="switchPage('analytics')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>访问分析</span>
+            </button>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">运营推广</div>
+            <button class="nav-item" onclick="switchPage('advertising')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="2" y="7" width="20" height="10" rx="2"></rect>
+                    <path d="M12 7V3"></path>
+                    <path d="M6 7V5"></path>
+                    <path d="M18 7V5"></path>
+                </svg>
+                <span>广告管理</span>
+            </button>
+            <button class="nav-item" onclick="switchPage('ad-report')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 3v18h18"></path>
+                    <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+                </svg>
+                <span>广告报表</span>
+            </button>
+            <button class="nav-item" onclick="switchPage('affiliate')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>联盟营销</span>
+            </button>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">系统</div>
+            <button class="nav-item" onclick="switchPage('settings')">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>网站设置</span>
+            </button>
+        </div>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>退出登录</span>
+        </button>
+    </div>
+</aside>
+
+<!-- 主内容 -->
+<main class="main-content">
+
+    <!-- 顶栏 -->
+    <div class="topbar">
+        <h1 id="pageTitle">仪表盘</h1>
+        <div class="topbar-actions">
+            <span style="color: var(--text-gray); font-size: 0.85rem;">管理员</span>
+            <a href="index.html" target="_blank" class="btn btn-secondary">查看前台</a>
+        </div>
+    </div>
+
+    <div class="content-area">
+
+        <!-- 仪表盘 -->
+        <div class="page-view active" id="page-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">影视总数</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-change">↑ 今日新增 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">电影</div>
+                    <div class="stat-value" id="stat-movies">0</div>
+                    <div class="stat-change" style="color: #28a745;">占总数比例</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">国剧/电视剧</div>
+                    <div class="stat-value" id="stat-drama">0</div>
+                    <div class="stat-change" style="color: #ffc107;">含短剧</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">动漫/综艺</div>
+                    <div class="stat-value" id="stat-anime">0</div>
+                    <div class="stat-change" style="color: #17a2b8;">其他类型</div>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 1rem;">快速操作</h3>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="openAddModal()">+ 新增影视</button>
+                    <button class="btn btn-secondary" onclick="switchPage('movies')">管理影视列表</button>
+                    <button class="btn btn-secondary" onclick="exportData()">导出数据</button>
+                    <button class="btn btn-secondary" onclick="importData()">导入数据</button>
+                </div>
+            </div>
+
+            <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 1rem;">最近添加</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>标题</th>
+                            <th>分类</th>
+                            <th>评分</th>
+                            <th>年份</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentMovies"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 影视管理 -->
+        <div class="page-view" id="page-movies">
+            <div class="toolbar">
+                <input type="text" id="searchInput" placeholder="搜索影视名称..." oninput="filterMovies()">
+                <select id="filterCategory" onchange="filterMovies()">
+                    <option value="">全部分类</option>
+                    <option value="电影">电影</option>
+                    <option value="国剧">国剧</option>
+                    <option value="短剧">短剧</option>
+                    <option value="动漫">动漫</option>
+                    <option value="综艺">综艺</option>
+                    <option value="喜剧片">喜剧片</option>
+                    <option value="动作片">动作片</option>
+                    <option value="爱情片">爱情片</option>
+                    <option value="科幻片">科幻片</option>
+                    <option value="悬疑片">悬疑片</option>
+                </select>
+                <select id="filterYear" onchange="filterMovies()">
+                    <option value="">全部年份</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                </select>
+                <button class="btn btn-primary" onclick="openAddModal()">+ 新增影视</button>
+                <button class="btn btn-secondary" onclick="exportData()">导出JSON</button>
+            </div>
+
+            <div class="bulk-bar" id="bulkBar">
+                <span id="bulkCount">已选 0 项</span>
+                <button class="btn btn-danger" onclick="bulkDelete()">批量删除</button>
+                <button class="btn btn-secondary" onclick="clearSelection()">取消</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:40px"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                            <th style="width:70px">封面</th>
+                            <th>标题</th>
+                            <th>分类</th>
+                            <th>年份</th>
+                            <th>评分</th>
+                            <th>导演</th>
+                            <th style="width:130px">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="moviesTable"></tbody>
+                </table>
+                <div class="table-footer">
+                    <span id="totalCount">共 0 条</span>
+                    <div class="page-btns" id="pageBtns"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分类管理 -->
+        <div class="page-view" id="page-categories">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="openCategoryModal()">+ 添加分类</button>
+            </div>
+            <div style="background: var(--bg-card); border-radius: var(--radius); padding: 25px;">
+                <h3 style="margin-bottom: 20px;">分类列表</h3>
+                <div id="categoryList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;"></div>
+            </div>
+        </div>
+
+        <!-- 推荐管理 -->
+        <div class="page-view" id="page-recommend">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="openRecommendModal()">+ 添加推荐</button>
+                <select id="recommendType" onchange="renderRecommendList()">
+                    <option value="all">全部推荐</option>
+                    <option value="slider">幻灯片推荐</option>
+                    <option value="featured">精选推荐</option>
+                    <option value="topic">专题推荐</option>
+                    <option value="hot">热门推荐</option>
+                </select>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;"><input type="checkbox" id="selectAllRecommend" onchange="toggleSelectAllRecommend()"></th>
+                            <th>影片名称</th>
+                            <th>推荐位置</th>
+                            <th>推荐标签</th>
+                            <th>排序</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recommendTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 外部链接 -->
+        <div class="page-view" id="page-links">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="openLinkModal()">+ 添加链接</button>
+                <select id="linkType" onchange="renderLinksList()">
+                    <option value="all">全部链接</option>
+                    <option value="cloudplay">云播地址</option>
+                    <option value="magnet">磁力链接</option>
+                    <option value="download">下载地址</option>
+                    <option value="trailer">预告片</option>
+                    <option value="other">其他链接</option>
+                </select>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;"><input type="checkbox" id="selectAllLink" onchange="toggleSelectAllLink()"></th>
+                            <th>链接名称</th>
+                            <th>关联影片</th>
+                            <th>链接类型</th>
+                            <th>点击次数</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="linksTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 数据统计 -->
+        <div class="page-view" id="page-statistics">
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="stat-card">
+                    <div class="stat-label">总影片数</div>
+                    <div class="stat-value" id="stat-total-movies">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--success);">
+                    <div class="stat-label">今日浏览</div>
+                    <div class="stat-value" id="stat-today-views">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--warning);">
+                    <div class="stat-label">搜索次数</div>
+                    <div class="stat-value" id="stat-total-searches">0</div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem;">影片点击排行 TOP 10</h3>
+                    <div id="topMoviesList"></div>
+                </div>
+                <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem;">搜索热词 TOP 10</h3>
+                    <div id="searchHotList"></div>
+                </div>
+            </div>
+            <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px; margin-top: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 1rem;">各分类影片数量</h3>
+                <div id="categoryStatsList"></div>
+            </div>
+        </div>
+
+        <!-- 访问分析 -->
+        <div class="page-view" id="page-analytics">
+            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="stat-card">
+                    <div class="stat-label">总访问量(PV)</div>
+                    <div class="stat-value" id="stat-total-pv">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--success);">
+                    <div class="stat-label">独立访客(UV)</div>
+                    <div class="stat-value" id="stat-total-uv">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--warning);">
+                    <div class="stat-label">平均停留</div>
+                    <div class="stat-value" id="stat-avg-time">0:00</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--info);">
+                    <div class="stat-label">跳出率</div>
+                    <div class="stat-value" id="stat-bounce-rate">0%</div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem;">链接点击排行</h3>
+                    <div id="linkClickList"></div>
+                </div>
+                <div style="background: var(--bg-card); border-radius: var(--radius); padding: 20px;">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem;">外部链接分析</h3>
+                    <div id="externalLinkList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 广告管理 -->
+        <div class="page-view" id="page-advertising">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="openAdModal()">+ 添加广告</button>
+                <select id="adType" onchange="renderAdsList()">
+                    <option value="all">全部广告</option>
+                    <option value="banner">横幅广告</option>
+                    <option value="carousel">轮播广告</option>
+                    <option value="popup">弹窗广告</option>
+                    <option value="floating">浮动广告</option>
+                </select>
+                <button class="btn btn-secondary" onclick="loadAdsFromAPI(); renderAdsList();">刷新数据</button>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>广告名称</th>
+                            <th>类型</th>
+                            <th>位置</th>
+                            <th>状态</th>
+                            <th>开始日期</th>
+                            <th>结束日期</th>
+                            <th>曝光量</th>
+                            <th>点击量</th>
+                            <th>CTR</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 联盟营销 -->
+        <div class="page-view" id="page-affiliate">
+            <div class="toolbar">
+                <button class="btn btn-primary" onclick="openAffiliateModal()">+ 添加联盟链接</button>
+                <button class="btn btn-secondary" onclick="exportAffiliateData()">导出报表</button>
+            </div>
+            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px;">
+                <div class="stat-card">
+                    <div class="stat-label">联盟链接总数</div>
+                    <div class="stat-value" id="stat-affiliate-total">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--success);">
+                    <div class="stat-label">总点击次数</div>
+                    <div class="stat-value" id="stat-affiliate-clicks">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--warning);">
+                    <div class="stat-label">总转化次数</div>
+                    <div class="stat-value" id="stat-affiliate-conversions">0</div>
+                </div>
+                <div class="stat-card" style="border-color: var(--info);">
+                    <div class="stat-label">转化率</div>
+                    <div class="stat-value" id="stat-affiliate-rate">0%</div>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>链接名称</th>
+                            <th>目标URL</th>
+                            <th>分类</th>
+                            <th>点击</th>
+                            <th>转化</th>
+                            <th>转化率</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="affiliateTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 网站设置 -->
+        <div class="page-view" id="page-settings">
+            <div style="background: var(--bg-card); border-radius: var(--radius); padding: 25px; max-width: 600px;">
+                <h3 style="margin-bottom: 20px;">网站设置</h3>
+                <div class="form-group">
+                    <label>网站名称</label>
+                    <input type="text" value="电影空间" id="siteName">
+                </div>
+                <div class="form-group">
+                    <label>网站副标题</label>
+                    <input type="text" value="高清影视在线观看" id="siteSlogan">
+                </div>
+                <div class="form-group">
+                    <label>管理员密码</label>
+                    <input type="password" placeholder="修改密码（留空不修改）" id="newPassword">
+                </div>
+                <div class="form-group">
+                    <label>每页显示数量</label>
+                    <select id="pageSize">
+                        <option value="24">24</option>
+                        <option value="30" selected>30</option>
+                        <option value="48">48</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal-overlay" id="movieModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">新增影视</h3>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <form id="movieForm">
+            <input type="hidden" id="editId">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>标题 *</label>
+                    <input type="text" id="f-title" placeholder="影视名称" required>
+                </div>
+                <div class="form-group">
+                    <label>英文标题</label>
+                    <input type="text" id="f-originalTitle" placeholder="English Title">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>分类 *</label>
+                    <select id="f-category">
+                        <option value="电影">电影</option>
+                        <option value="喜剧片">喜剧片</option>
+                        <option value="动作片">动作片</option>
+                        <option value="爱情片">爱情片</option>
+                        <option value="科幻片">科幻片</option>
+                        <option value="悬疑片">悬疑片</option>
+                        <option value="剧情片">剧情片</option>
+                        <option value="犯罪片">犯罪片</option>
+                        <option value="奇幻片">奇幻片</option>
+                        <option value="动画片">动画片</option>
+                        <option value="国剧">国剧</option>
+                        <option value="短剧">短剧</option>
+                        <option value="日韩剧">日韩剧</option>
+                        <option value="动漫">动漫</option>
+                        <option value="综艺">综艺</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>年份</label>
+                    <input type="number" id="f-year" placeholder="2024" min="1900" max="2030">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>评分 (0-10)</label>
+                    <input type="number" id="f-rating" placeholder="8.5" min="0" max="10" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>画质</label>
+                    <select id="f-quality">
+                        <option value="">-- 选择画质 --</option>
+                        <option value="4K">4K</option>
+                        <option value="1080P">1080P</option>
+                        <option value="720P">720P</option>
+                        <option value="HD">HD</option>
+                        <option value="蓝光">蓝光</option>
+                        <option value="高清">高清</option>
+                        <option value="标清">标清</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>导演</label>
+                    <input type="text" id="f-director" placeholder="导演名称">
+                </div>
+                <div class="form-group">
+                    <label>国家/地区</label>
+                    <input type="text" id="f-country" placeholder="中国大陆">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>主演（逗号分隔）</label>
+                <input type="text" id="f-actors" placeholder="演员1, 演员2, 演员3">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>别名</label>
+                    <input type="text" id="f-alias" placeholder="其他名称/英文名">
+                </div>
+                <div class="form-group">
+                    <label>片长（分钟）</label>
+                    <input type="number" id="f-duration" placeholder="120" min="1" max="600">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>标签（逗号分隔）</label>
+                <input type="text" id="f-tags" placeholder="动作, 喜剧, 冒险">
+                <small style="color: var(--text-gray); font-size: 0.75rem; margin-top: 4px; display: block;">显示在详情页的标签列表，用逗号分隔多个标签</small>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>推荐位置</label>
+                    <select id="f-recommendPosition">
+                        <option value="">不推荐</option>
+                        <option value="slider">幻灯片推荐</option>
+                        <option value="featured">精选推荐</option>
+                        <option value="topic">专题推荐</option>
+                        <option value="hot">热门推荐</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>专题分类</label>
+                    <select id="f-topic">
+                        <option value="">无专题</option>
+                        <option value="hot">热播剧场</option>
+                        <option value="new">新片速递</option>
+                        <option value="classic">经典必看</option>
+                        <option value="highscore">高分佳作</option>
+                        <option value="comedy">喜剧专区</option>
+                        <option value="action">动作大片</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>封面图片URL</label>
+                <input type="text" id="f-poster" placeholder="https://...">
+            </div>
+            
+            <!-- 播放源信息 -->
+            <div style="background: rgba(229,9,20,0.1); border: 1px solid rgba(229,9,20,0.3); border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                <h4 style="color: var(--primary-color); margin-bottom: 12px; font-size: 0.95rem;">播放源设置</h4>
+                
+                <div class="form-group">
+                    <label>在线云播（多链接）- 按画质分类</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #e74c3c; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">4K</span>
+                            <input type="text" id="f-cloudplay-4k" placeholder="4K播放链接" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">1080P</span>
+                            <input type="text" id="f-cloudplay-1080p" placeholder="1080P播放链接" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #2ecc71; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">720P</span>
+                            <input type="text" id="f-cloudplay-720p" placeholder="720P播放链接" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #95a5a6; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">其它</span>
+                            <input type="text" id="f-cloudplay-other" placeholder="其它画质播放链接" style="flex: 1;">
+                        </div>
+                    </div>
+                    <small style="color: var(--text-gray); font-size: 0.75rem; margin-top: 4px; display: block;">支持多行，每行一个链接，格式：名称:链接（如：超清线路:https://...）</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>片源下载（磁力/网盘）- 按画质分类</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #e74c3c; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">4K</span>
+                            <input type="text" id="f-magnet-4k" placeholder="磁力或网盘链接" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">1080P</span>
+                            <input type="text" id="f-magnet-1080p" placeholder="磁力或网盘链接" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #2ecc71; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">720P</span>
+                            <input type="text" id="f-magnet-720p" placeholder="磁力或网盘链接" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #95a5a6; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">其它</span>
+                            <input type="text" id="f-magnet-other" placeholder="磁力或网盘链接" style="flex: 1;">
+                        </div>
+                    </div>
+                    <small style="color: var(--text-gray); font-size: 0.75rem; margin-top: 4px; display: block;">支持磁力链接或网盘分享链接</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>普通下载（直链地址）- 按画质分类</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #e74c3c; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">4K</span>
+                            <input type="text" id="f-download-4k" placeholder="直链地址" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #3498db; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">1080P</span>
+                            <input type="text" id="f-download-1080p" placeholder="直链地址" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #2ecc71; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">720P</span>
+                            <input type="text" id="f-download-720p" placeholder="直链地址" style="flex: 1;">
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="background: #95a5a6; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">其它</span>
+                            <input type="text" id="f-download-other" placeholder="直链地址" style="flex: 1;">
+                        </div>
+                    </div>
+                    <small style="color: var(--text-gray); font-size: 0.75rem; margin-top: 4px; display: block;">支持多行，每行一个下载地址，格式：名称:链接</small>
+                </div>
+            </div>
+
+            <!-- 剧照图片 -->
+            <div class="form-group">
+                <label>剧照图片URL（最多5张）</label>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;">
+                    <input type="text" id="f-image1" placeholder="剧照1 URL">
+                    <input type="text" id="f-image2" placeholder="剧照2 URL">
+                    <input type="text" id="f-image3" placeholder="剧照3 URL">
+                    <input type="text" id="f-image4" placeholder="剧照4 URL">
+                    <input type="text" id="f-image5" placeholder="剧照5 URL">
+                </div>
+                <small style="color: var(--text-gray); font-size: 0.75rem; margin-top: 4px; display: block;">填写剧照图片的URL地址，支持JPG/PNG格式</small>
+            </div>
+            
+            <div class="form-group">
+                <label>简介</label>
+                <textarea id="f-description" placeholder="影视简介..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 分类管理弹窗 -->
+<div class="modal-overlay" id="categoryModal">
+    <div class="modal" style="max-width: 450px;">
+        <div class="modal-header">
+            <h3 id="categoryModalTitle">添加分类</h3>
+            <button class="modal-close" onclick="closeCategoryModal()">×</button>
+        </div>
+        <form id="categoryForm" onsubmit="saveCategory(event)">
+            <div class="modal-body">
+                <input type="hidden" id="editCategoryId">
+                <div class="form-group">
+                    <label>分类名称 *</label>
+                    <input type="text" id="f-categoryName" placeholder="请输入分类名称" required>
+                </div>
+                <div class="form-group">
+                    <label>分类类型</label>
+                    <select id="f-categoryType">
+                        <option value="movie">电影类</option>
+                        <option value="drama">剧集类</option>
+                        <option value="anime">动漫类</option>
+                        <option value="variety">综艺类</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeCategoryModal()">取消</button>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ===========================
+    // 权限检查
+    // ===========================
+    if (!sessionStorage.getItem('adminLoggedIn')) {
+        window.location.href = 'admin.html';
+    }
+
+    // ===========================
+    // 数据管理
+    // ===========================
+    const DEFAULT_MOVIES = [
+        { id: 1, title: "热辣滚烫", originalTitle: "YOLO", year: 2024, country: "中国大陆", genre: ["喜剧", "剧情"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/latest1/400/600", category: "喜剧片", director: "贾玲", actors: ["贾玲", "雷佳音", "张小斐"], description: "贾玲执导的励志喜剧", images: ["https://picsum.photos/seed/admin1a/800/450", "https://picsum.photos/seed/admin1b/800/450", "https://picsum.photos/seed/admin1c/800/450", "https://picsum.photos/seed/admin1d/800/450", "https://picsum.photos/seed/admin1e/800/450"], alias: "YOLO", duration: "129", tags: ["励志", "减肥", "女性", "拳击"] },
+        { id: 2, title: "第二十条", originalTitle: "Article 20", year: 2024, country: "中国大陆", genre: ["喜剧", "剧情"], language: "普通话", rating: 8.7, poster: "https://picsum.photos/seed/latest2/400/600", category: "剧情片", director: "张艺谋", actors: ["雷佳音", "马丽", "赵丽颖"], description: "张艺谋执导的法律题材电影", images: ["https://picsum.photos/seed/admin2a/800/450", "https://picsum.photos/seed/admin2b/800/450", "https://picsum.photos/seed/admin2c/800/450", "https://picsum.photos/seed/admin2d/800/450", "https://picsum.photos/seed/admin2e/800/450"], alias: "正当防卫", duration: "112", tags: ["法律", "正当防卫", "喜剧", "剧情"] },
+        { id: 3, title: "飞驰人生2", originalTitle: "Pegasus 2", year: 2024, country: "中国大陆", genre: ["喜剧", "运动"], language: "普通话", rating: 8.6, poster: "https://picsum.photos/seed/latest3/400/600", category: "喜剧片", director: "韩寒", actors: ["沈腾", "贾冰", "范丞丞"], description: "韩寒执导的赛车喜剧续集", images: ["https://picsum.photos/seed/admin3a/800/450", "https://picsum.photos/seed/admin3b/800/450", "https://picsum.photos/seed/admin3c/800/450", "https://picsum.photos/seed/admin3d/800/450", "https://picsum.photos/seed/admin3e/800/450"], alias: "飞驰人生 第二部", duration: "121", tags: ["赛车", "热血", "喜剧", "梦想"] },
+        { id: 4, title: "熊出没·逆转时空", originalTitle: "Boonie Bears", year: 2024, country: "中国大陆", genre: ["动画", "家庭"], language: "普通话", rating: 8.4, poster: "https://picsum.photos/seed/latest4/400/600", category: "动画片", director: "丁亮", actors: ["张伟", "李晨"], description: "熊出没大电影系列", images: ["https://picsum.photos/seed/admin4a/800/450", "https://picsum.photos/seed/admin4b/800/450", "https://picsum.photos/seed/admin4c/800/450", "https://picsum.photos/seed/admin4d/800/450", "https://picsum.photos/seed/admin4e/800/450"], alias: "熊出没10", duration: "96", tags: ["动画", "冒险", "科幻", "家庭"] },
+        { id: 5, title: "年会不能停", originalTitle: "Annual Meeting", year: 2024, country: "中国大陆", genre: ["喜剧"], language: "普通话", rating: 8.8, poster: "https://picsum.photos/seed/latest5/400/600", category: "喜剧片", director: "董润年", actors: ["大鹏", "白客", "庄达菲"], description: "职场喜剧", images: ["https://picsum.photos/seed/admin5a/800/450", "https://picsum.photos/seed/admin5b/800/450", "https://picsum.photos/seed/admin5c/800/450", "https://picsum.photos/seed/admin5d/800/450", "https://picsum.photos/seed/admin5e/800/450"], alias: "打工人", duration: "118", tags: ["职场", "喜剧", "打工人", "讽刺"] },
+        { id: 6, title: "满江红", originalTitle: "Full River Red", year: 2023, country: "中国大陆", genre: ["喜剧", "悬疑", "历史"], language: "普通话", rating: 8.0, poster: "https://picsum.photos/seed/carousel1/400/600", category: "喜剧片", director: "张艺谋", actors: ["沈腾", "易烊千玺", "张译"], description: "张艺谋执导的历史悬疑喜剧", images: ["https://picsum.photos/seed/admin6a/800/450", "https://picsum.photos/seed/admin6b/800/450", "https://picsum.photos/seed/admin6c/800/450", "https://picsum.photos/seed/admin6d/800/450", "https://picsum.photos/seed/admin6e/800/450"], alias: "满江红2023", duration: "159", tags: ["悬疑", "历史", "喜剧", "张艺谋"] },
+        { id: 7, title: "八角笼中", originalTitle: "Octagonal Cage", year: 2023, country: "中国大陆", genre: ["剧情", "运动"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/carousel2/400/600", category: "剧情片", director: "王宝强", actors: ["王宝强", "陈永胜"], description: "王宝强执导的励志运动题材电影", images: ["https://picsum.photos/seed/admin7a/800/450", "https://picsum.photos/seed/admin7b/800/450", "https://picsum.photos/seed/admin7c/800/450", "https://picsum.photos/seed/admin7d/800/450", "https://picsum.photos/seed/admin7e/800/450"], alias: "八角笼中", duration: "134", tags: ["拳击", "励志", "运动", "真实事件"] },
+        { id: 8, title: "孤注一掷", originalTitle: "No More Bets", year: 2023, country: "中国大陆", genre: ["犯罪", "剧情"], language: "普通话", rating: 8.2, poster: "https://picsum.photos/seed/carousel3/400/600", category: "犯罪片", director: "申奥", actors: ["张艺兴", "金晨", "王传君"], description: "反诈骗题材电影", images: ["https://picsum.photos/seed/admin8a/800/450", "https://picsum.photos/seed/admin8b/800/450", "https://picsum.photos/seed/admin8c/800/450", "https://picsum.photos/seed/admin8d/800/450", "https://picsum.photos/seed/admin8e/800/450"], alias: "捕手", duration: "110", tags: ["诈骗", "反诈", "犯罪", "真实事件"] },
+        { id: 9, title: "消失的她", originalTitle: "Lost in the Stars", year: 2023, country: "中国大陆", genre: ["悬疑", "犯罪"], language: "普通话", rating: 7.5, poster: "https://picsum.photos/seed/carousel4/400/600", category: "悬疑片", director: "崔睿", actors: ["朱一龙", "倪妮", "文咏珊"], description: "悬疑犯罪题材电影", images: ["https://picsum.photos/seed/admin9a/800/450", "https://picsum.photos/seed/admin9b/800/450", "https://picsum.photos/seed/admin9c/800/450", "https://picsum.photos/seed/admin9d/800/450", "https://picsum.photos/seed/admin9e/800/450"], alias: "为单身汉举杯", duration: "112", tags: ["悬疑", "反转", "爱情", "复仇"] },
+        { id: 10, title: "长安三万里", originalTitle: "Chang'an", year: 2023, country: "中国大陆", genre: ["动画", "历史"], language: "普通话", rating: 8.8, poster: "https://picsum.photos/seed/carousel5/400/600", category: "动画片", director: "谢君伟", actors: ["杨天翔", "凌振赫"], description: "以盛唐为背景的历史动画电影", images: ["https://picsum.photos/seed/admin10a/800/450", "https://picsum.photos/seed/admin10b/800/450", "https://picsum.photos/seed/admin10c/800/450", "https://picsum.photos/seed/admin10d/800/450", "https://picsum.photos/seed/admin10e/800/450"], alias: "大唐三万里", duration: "168", tags: ["历史", "诗词", "动画", "李白"] },
+        { id: 11, title: "封神第一部", originalTitle: "Creation of the Gods", year: 2023, country: "中国大陆", genre: ["奇幻", "动作"], language: "普通话", rating: 8.9, poster: "https://picsum.photos/seed/carousel6/400/600", category: "奇幻片", director: "乌尔善", actors: ["费翔", "陈坤", "黄渤", "李雪健"], description: "国产神话奇幻巨作", images: ["https://picsum.photos/seed/admin11a/800/450", "https://picsum.photos/seed/admin11b/800/450", "https://picsum.photos/seed/admin11c/800/450", "https://picsum.photos/seed/admin11d/800/450", "https://picsum.photos/seed/admin11e/800/450"], alias: "神话三部曲", duration: "148", tags: ["神话", "史诗", "奇幻", "动作"] },
+        { id: 12, title: "繁花", originalTitle: "Blossom", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话/沪语", rating: 9.2, poster: "https://picsum.photos/seed/movie13/400/600", category: "国剧", director: "王家卫", actors: ["胡歌", "马伊琍", "唐嫣"], description: "王家卫执导的首部电视剧", images: ["https://picsum.photos/seed/admin12a/800/450", "https://picsum.photos/seed/admin12b/800/450", "https://picsum.photos/seed/admin12c/800/450", "https://picsum.photos/seed/admin12d/800/450", "https://picsum.photos/seed/admin12e/800/450"], alias: "繁花2024", duration: "30", tags: ["商战", "王家卫", "上海", "爱情"] },
+        { id: 13, title: "狂飙", originalTitle: "The Knockout", year: 2023, country: "中国大陆", genre: ["犯罪", "剧情"], language: "普通话", rating: 9.1, poster: "https://picsum.photos/seed/movie2/400/600", category: "国剧", director: "徐纪周", actors: ["张译", "李一桐", "贾冰"], description: "反腐扫黑题材剧集", images: ["https://picsum.photos/seed/admin13a/800/450", "https://picsum.photos/seed/admin13b/800/450", "https://picsum.photos/seed/admin13c/800/450", "https://picsum.photos/seed/admin13d/800/450", "https://picsum.photos/seed/admin13e/800/450"], alias: "狂飙2023", duration: "45", tags: ["扫黑", "反腐", "犯罪", "警匪"] },
+        { id: 14, title: "漫长的季节", originalTitle: "The Long Season", year: 2023, country: "中国大陆", genre: ["悬疑", "剧情"], language: "普通话", rating: 9.3, poster: "https://picsum.photos/seed/movie3/400/600", category: "国剧", director: "辛爽", actors: ["范伟", "秦昊", "陈明昊"], description: "东北悬疑剧", images: ["https://picsum.photos/seed/admin14a/800/450", "https://picsum.photos/seed/admin14b/800/450", "https://picsum.photos/seed/admin14c/800/450", "https://picsum.photos/seed/admin14d/800/450", "https://picsum.photos/seed/admin14e/800/450"], alias: "凛冬之谜", duration: "50", tags: ["悬疑", "东北", "年代", "犯罪"] },
+        { id: 15, title: "庆余年", originalTitle: "Joy of Life", year: 2023, country: "中国大陆", genre: ["古装", "剧情"], language: "普通话", rating: 9.0, poster: "https://picsum.photos/seed/movie4/400/600", category: "国剧", director: "孙皓", actors: ["张若昀", "李沁", "陈道明"], description: "古装权谋剧集", images: ["https://picsum.photos/seed/admin15a/800/450", "https://picsum.photos/seed/admin15b/800/450", "https://picsum.photos/seed/admin15c/800/450", "https://picsum.photos/seed/admin15d/800/450", "https://picsum.photos/seed/admin15e/800/450"], alias: "庆余年 第一季", duration: "45", tags: ["权谋", "古装", "玄幻", "小说改编"] },
+        { id: 16, title: "流浪地球", originalTitle: "The Wandering Earth", year: 2019, country: "中国大陆", genre: ["科幻", "冒险"], language: "普通话", rating: 7.9, poster: "https://picsum.photos/seed/movie6/400/600", category: "科幻片", director: "郭帆", actors: ["吴京", "屈楚萧", "李光洁"], description: "中国科幻电影里程碑", images: ["https://picsum.photos/seed/admin16a/800/450", "https://picsum.photos/seed/admin16b/800/450", "https://picsum.photos/seed/admin16c/800/450", "https://picsum.photos/seed/admin16d/800/450", "https://picsum.photos/seed/admin16e/800/450"], alias: "流浪地球1", duration: "125", tags: ["科幻", "末日", "刘慈欣", "特效"] },
+    ];
+
+    function getMovies() {
+        const data = localStorage.getItem('adminMovies');
+        if (!data) {
+            localStorage.setItem('adminMovies', JSON.stringify(DEFAULT_MOVIES));
+            return DEFAULT_MOVIES;
+        }
+        return JSON.parse(data);
+    }
+
+    function saveMovies(movies) {
+        localStorage.setItem('adminMovies', JSON.stringify(movies));
+    }
+
+    // ===========================
+    // 页面切换
+    // ===========================
+    const pageTitles = {
+        'dashboard': '仪表盘',
+        'movies': '影视管理',
+        'categories': '分类管理',
+        'recommend': '推荐管理',
+        'links': '外部链接',
+        'statistics': '数据统计',
+        'analytics': '访问分析',
+        'advertising': '广告管理',
+        'ad-report': '广告报表',
+        'affiliate': '联盟营销',
+        'settings': '网站设置'
+    };
+
+    function switchPage(page) {
+        document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+        document.getElementById('pageTitle').textContent = pageTitles[page] || page;
+        if (event && event.currentTarget) event.currentTarget.classList.add('active');
+
+        if (page === 'dashboard') renderDashboard();
+        if (page === 'movies') renderMoviesTable();
+        if (page === 'categories') renderCategories();
+        if (page === 'recommend') renderRecommendPage();
+        if (page === 'links') renderLinksPage();
+        if (page === 'statistics') renderStatisticsPage();
+        if (page === 'analytics') renderAnalyticsPage();
+        if (page === 'advertising') renderAdvertisingPage();
+        if (page === 'ad-report') renderAdReportPage();
+        if (page === 'affiliate') renderAffiliatePage();
+    }
+
+    // ===========================
+    // 仪表盘
+    // ===========================
+    function renderDashboard() {
+        const movies = getMovies();
+        document.getElementById('stat-total').textContent = movies.length;
+        document.getElementById('stat-movies').textContent = movies.filter(m => ['电影','喜剧片','动作片','爱情片','科幻片','悬疑片','剧情片','犯罪片','奇幻片','动画片'].includes(m.category)).length;
+        document.getElementById('stat-drama').textContent = movies.filter(m => ['国剧','短剧','日韩剧'].includes(m.category)).length;
+        document.getElementById('stat-anime').textContent = movies.filter(m => ['动漫','综艺'].includes(m.category)).length;
+
+        const recent = movies.slice(-5).reverse();
+        document.getElementById('recentMovies').innerHTML = recent.map(m => `
+            <tr>
+                <td>${m.title}</td>
+                <td>${getBadge(m.category)}</td>
+                <td><span class="rating-star">★</span> ${m.rating}</td>
+                <td>${m.year}</td>
+            </tr>
+        `).join('');
+    }
+
+    // ===========================
+    // 影视列表
+    // ===========================
+    let currentPage = 1;
+    const pageSize = 12;
+    let filteredMovies = [];
+    let selectedIds = new Set();
+
+    function filterMovies() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const category = document.getElementById('filterCategory').value;
+        const year = document.getElementById('filterYear').value;
+        const movies = getMovies();
+
+        filteredMovies = movies.filter(m => {
+            const matchSearch = !search || m.title.toLowerCase().includes(search) || (m.director || '').toLowerCase().includes(search);
+            const matchCat = !category || m.category === category;
+            const matchYear = !year || String(m.year) === year;
+            return matchSearch && matchCat && matchYear;
+        });
+
+        currentPage = 1;
+        renderMoviesTable();
+    }
+
+    function renderMoviesTable() {
+        if (!filteredMovies.length) {
+            filteredMovies = getMovies();
+        }
+
+        const start = (currentPage - 1) * pageSize;
+        const pageMovies = filteredMovies.slice(start, start + pageSize);
+
+        document.getElementById('totalCount').textContent = `共 ${filteredMovies.length} 条`;
+
+        const tbody = document.getElementById('moviesTable');
+        tbody.innerHTML = pageMovies.map(m => `
+            <tr>
+                <td><input type="checkbox" class="row-check" value="${m.id}" onchange="updateBulkBar()"></td>
+                <td><img src="${m.poster}" alt="${m.title}" class="poster-preview" onerror="this.src='https://picsum.photos/seed/${m.id}/60/80'"></td>
+                <td>
+                    <div style="font-weight:500">${m.title}</div>
+                    <div style="color:var(--text-gray); font-size:0.8rem">${m.originalTitle || ''}</div>
+                </td>
+                <td>${getBadge(m.category)}</td>
+                <td>${m.year}</td>
+                <td><span class="rating-star">★</span> ${m.rating}</td>
+                <td style="color:var(--text-gray); font-size:0.85rem">${m.director || '-'}</td>
+                <td>
+                    <div class="action-btns">
+                        <button class="btn btn-edit" onclick="openEditModal(${m.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteMovie(${m.id})">删除</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+
+        renderPagination();
+    }
+
+    function renderPagination() {
+        const totalPages = Math.ceil(filteredMovies.length / pageSize);
+        const container = document.getElementById('pageBtns');
+        if (totalPages <= 1) { container.innerHTML = ''; return; }
+
+        let html = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+        for (let i = 1; i <= totalPages; i++) {
+            html += `<button onclick="goPage(${i})" class="${i === currentPage ? 'active' : ''}">${i}</button>`;
+        }
+        html += `<button onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`;
+        container.innerHTML = html;
+    }
+
+    function goPage(page) {
+        const totalPages = Math.ceil(filteredMovies.length / pageSize);
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderMoviesTable();
+    }
+
+    function getBadge(category) {
+        const map = {
+            '电影': 'movie', '喜剧片': 'movie', '动作片': 'movie', '爱情片': 'movie',
+            '科幻片': 'movie', '悬疑片': 'movie', '剧情片': 'movie', '犯罪片': 'movie',
+            '奇幻片': 'movie', '动画片': 'movie',
+            '国剧': 'drama', '日韩剧': 'drama',
+            '短剧': 'short',
+            '综艺': 'variety',
+            '动漫': 'anime'
+        };
+        const cls = map[category] || 'movie';
+        return `<span class="badge badge-${cls}">${category}</span>`;
+    }
+
+    // ===========================
+    // 增删改
+    // ===========================
+    function openAddModal() {
+        document.getElementById('modalTitle').textContent = '新增影视';
+        document.getElementById('editId').value = '';
+        document.getElementById('movieForm').reset();
+        document.getElementById('movieModal').classList.add('show');
+    }
+
+    function openEditModal(id) {
+        const movies = getMovies();
+        // 确保 id 比较时类型一致
+        const movieId = typeof id === 'number' ? id : parseInt(id);
+        const m = movies.find(x => x.id === movieId);
+        if (!m) {
+            alert('未找到该影片，请刷新页面后重试');
+            return;
+        }
+
+        document.getElementById('modalTitle').textContent = '编辑影视';
+        document.getElementById('editId').value = m.id;
+        document.getElementById('f-title').value = m.title;
+        document.getElementById('f-originalTitle').value = m.originalTitle || '';
+        document.getElementById('f-category').value = m.category;
+        document.getElementById('f-year').value = m.year;
+        document.getElementById('f-rating').value = m.rating;
+        document.getElementById('f-quality').value = m.quality || '';
+        document.getElementById('f-language').value = m.language || '';
+        document.getElementById('f-director').value = m.director || '';
+        document.getElementById('f-country').value = m.country || '';
+        document.getElementById('f-actors').value = (m.actors || []).join(', ');
+        document.getElementById('f-poster').value = m.poster || '';
+        document.getElementById('f-description').value = m.description || '';
+        
+        // 播放源字段 - 按画质分类（在线云播）
+        document.getElementById('f-cloudplay-4k').value = (m.cloudPlay?.['4K'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-cloudplay-1080p').value = (m.cloudPlay?.['1080P'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-cloudplay-720p').value = (m.cloudPlay?.['720P'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-cloudplay-other').value = (m.cloudPlay?.['其它'] || []).map(l => l.name + ':' + l.url).join('\n');
+        // 磁力/网盘链接
+        document.getElementById('f-magnet-4k').value = (m.magnetLinks?.['4K'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-magnet-1080p').value = (m.magnetLinks?.['1080P'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-magnet-720p').value = (m.magnetLinks?.['720P'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-magnet-other').value = (m.magnetLinks?.['其它'] || []).map(l => l.name + ':' + l.url).join('\n');
+        // 普通下载链接
+        document.getElementById('f-download-4k').value = (m.downloadLinks?.['4K'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-download-1080p').value = (m.downloadLinks?.['1080P'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-download-720p').value = (m.downloadLinks?.['720P'] || []).map(l => l.name + ':' + l.url).join('\n');
+        document.getElementById('f-download-other').value = (m.downloadLinks?.['其它'] || []).map(l => l.name + ':' + l.url).join('\n');
+
+        // 剧照图片字段
+        const images = m.images || [];
+        for (let i = 1; i <= 5; i++) {
+            document.getElementById('f-image' + i).value = images[i-1] || '';
+        }
+
+        // 标签、别名、片长字段
+        document.getElementById('f-alias').value = m.alias || '';
+        document.getElementById('f-duration').value = m.duration || '';
+        document.getElementById('f-tags').value = (m.tags || []).join(', ');
+        document.getElementById('f-recommendPosition').value = m.recommendPosition || '';
+        document.getElementById('f-topic').value = m.topic || '';
+
+        document.getElementById('movieModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('movieModal').classList.remove('show');
+    }
+
+    document.getElementById('movieForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const movies = getMovies();
+        const editId = document.getElementById('editId').value;
+
+        // 解析下载链接（格式：名称:链接，每行一个）
+        const parseLinks = (text) => {
+            if (!text.trim()) return [];
+            return text.split('\n').map(line => line.trim()).filter(Boolean)
+                .map(line => {
+                    const idx = line.indexOf(':');
+                    if (idx > 0) {
+                        return { name: line.substring(0, idx).trim(), url: line.substring(idx + 1).trim() };
+                    }
+                    return { name: '下载', url: line.trim() };
+                });
+        };
+
+        const newMovie = {
+            id: editId ? parseInt(editId) : Date.now(),
+            createdAt: editId ? (movies.find(m => m.id === parseInt(editId))?.createdAt || Date.now()) : Date.now(),
+            title: document.getElementById('f-title').value,
+            originalTitle: document.getElementById('f-originalTitle').value,
+            category: document.getElementById('f-category').value,
+            year: parseInt(document.getElementById('f-year').value) || 2024,
+            rating: parseFloat(document.getElementById('f-rating').value) || 8.0,
+            quality: document.getElementById('f-quality').value,
+            language: document.getElementById('f-language').value,
+            director: document.getElementById('f-director').value,
+            country: document.getElementById('f-country').value,
+            actors: document.getElementById('f-actors').value.split(',').map(s => s.trim()).filter(Boolean),
+            poster: document.getElementById('f-poster').value || `https://picsum.photos/seed/${Date.now()}/400/600`,
+            description: document.getElementById('f-description').value,
+            genre: [],
+            // 播放源 - 按画质分类存储（在线云播改为对象格式）
+            cloudPlay: {
+                '4K': parseLinks(document.getElementById('f-cloudplay-4k').value),
+                '1080P': parseLinks(document.getElementById('f-cloudplay-1080p').value),
+                '720P': parseLinks(document.getElementById('f-cloudplay-720p').value),
+                '其它': parseLinks(document.getElementById('f-cloudplay-other').value)
+            },
+            // 解析画质分类的下载链接
+            magnetLinks: {
+                '4K': parseLinks(document.getElementById('f-magnet-4k').value),
+                '1080P': parseLinks(document.getElementById('f-magnet-1080p').value),
+                '720P': parseLinks(document.getElementById('f-magnet-720p').value),
+                '其它': parseLinks(document.getElementById('f-magnet-other').value)
+            },
+            downloadLinks: {
+                '4K': parseLinks(document.getElementById('f-download-4k').value),
+                '1080P': parseLinks(document.getElementById('f-download-1080p').value),
+                '720P': parseLinks(document.getElementById('f-download-720p').value),
+                '其它': parseLinks(document.getElementById('f-download-other').value)
+            },
+            // 剧照图片
+            images: [
+                document.getElementById('f-image1').value.trim(),
+                document.getElementById('f-image2').value.trim(),
+                document.getElementById('f-image3').value.trim(),
+                document.getElementById('f-image4').value.trim(),
+                document.getElementById('f-image5').value.trim()
+            ].filter(url => url && url.length > 0),
+            // 标签、别名、片长
+            alias: document.getElementById('f-alias').value.trim(),
+            duration: document.getElementById('f-duration').value.trim(),
+            tags: document.getElementById('f-tags').value.split(',').map(s => s.trim()).filter(Boolean),
+            // 推荐位置和专题分类
+            recommendPosition: document.getElementById('f-recommendPosition').value,
+            topic: document.getElementById('f-topic').value
+        };
+
+        if (editId) {
+            const editNumId = parseInt(editId);
+            const idx = movies.findIndex(m => m.id === editNumId);
+            if (idx !== -1) {
+                newMovie.id = editNumId;
+                movies[idx] = newMovie;
+            } else {
+                alert('未找到要编辑的影片');
+                return;
+            }
+        } else {
+            movies.push(newMovie);
+        }
+
+        saveMovies(movies);
+        filteredMovies = movies;
+        closeModal();
+        renderMoviesTable();
+        renderDashboard();
+        alert(editId ? '修改成功！' : '新增成功！');
+    });
+
+    function deleteMovie(id) {
+        if (!confirm('确认删除该影视？')) return;
+        const movieId = typeof id === 'number' ? id : parseInt(id);
+        const movies = getMovies().filter(m => m.id !== movieId);
+        saveMovies(movies);
+        filteredMovies = movies;
+        renderMoviesTable();
+    }
+
+    // ===========================
+    // 批量操作
+    // ===========================
+    function toggleSelectAll() {
+        const checked = document.getElementById('selectAll').checked;
+        document.querySelectorAll('.row-check').forEach(cb => cb.checked = checked);
+        updateBulkBar();
+    }
+
+    function updateBulkBar() {
+        const checked = document.querySelectorAll('.row-check:checked');
+        const bulkBar = document.getElementById('bulkBar');
+        if (checked.length > 0) {
+            bulkBar.classList.add('show');
+            document.getElementById('bulkCount').textContent = `已选 ${checked.length} 项`;
+        } else {
+            bulkBar.classList.remove('show');
+        }
+    }
+
+    function bulkDelete() {
+        const ids = Array.from(document.querySelectorAll('.row-check:checked')).map(cb => parseInt(cb.value));
+        if (!confirm(`确认删除选中的 ${ids.length} 条记录？`)) return;
+        const movies = getMovies().filter(m => !ids.includes(m.id));
+        saveMovies(movies);
+        filteredMovies = movies;
+        renderMoviesTable();
+        document.getElementById('bulkBar').classList.remove('show');
+    }
+
+    function clearSelection() {
+        document.querySelectorAll('.row-check').forEach(cb => cb.checked = false);
+        document.getElementById('selectAll').checked = false;
+        document.getElementById('bulkBar').classList.remove('show');
+    }
+
+    // ===========================
+    // 分类管理
+    // ===========================
+    const DEFAULT_CATEGORIES = [
+        { id: '电影', name: '电影', type: 'movie' },
+        { id: '喜剧片', name: '喜剧片', type: 'movie' },
+        { id: '动作片', name: '动作片', type: 'movie' },
+        { id: '爱情片', name: '爱情片', type: 'movie' },
+        { id: '科幻片', name: '科幻片', type: 'movie' },
+        { id: '悬疑片', name: '悬疑片', type: 'movie' },
+        { id: '剧情片', name: '剧情片', type: 'movie' },
+        { id: '犯罪片', name: '犯罪片', type: 'movie' },
+        { id: '奇幻片', name: '奇幻片', type: 'movie' },
+        { id: '动画片', name: '动画片', type: 'anime' },
+        { id: '国剧', name: '国剧', type: 'drama' },
+        { id: '短剧', name: '短剧', type: 'drama' },
+        { id: '日韩剧', name: '日韩剧', type: 'drama' },
+        { id: '综艺', name: '综艺', type: 'variety' },
+    ];
+
+    function getCategories() {
+        const data = localStorage.getItem('adminCategories');
+        if (!data) {
+            localStorage.setItem('adminCategories', JSON.stringify(DEFAULT_CATEGORIES));
+            return DEFAULT_CATEGORIES;
+        }
+        return JSON.parse(data);
+    }
+
+    function saveCategories(categories) {
+        localStorage.setItem('adminCategories', JSON.stringify(categories));
+    }
+
+    function openCategoryModal(id) {
+        const modal = document.getElementById('categoryModal');
+        const titleEl = document.getElementById('categoryModalTitle');
+        const form = document.getElementById('categoryForm');
+        
+        form.reset();
+        document.getElementById('editCategoryId').value = '';
+        
+        if (id) {
+            // 编辑模式
+            const categories = getCategories();
+            const cat = categories.find(c => c.id === id);
+            if (cat) {
+                titleEl.textContent = '编辑分类';
+                document.getElementById('editCategoryId').value = cat.id;
+                document.getElementById('f-categoryName').value = cat.name;
+                document.getElementById('f-categoryType').value = cat.type || 'movie';
+            }
+        } else {
+            titleEl.textContent = '添加分类';
+        }
+        
+        modal.classList.add('show');
+    }
+
+    function closeCategoryModal() {
+        document.getElementById('categoryModal').classList.remove('show');
+    }
+
+    function saveCategory(e) {
+        e.preventDefault();
+        const categories = getCategories();
+        const editId = document.getElementById('editCategoryId').value;
+        const name = document.getElementById('f-categoryName').value.trim();
+        const type = document.getElementById('f-categoryType').value;
+
+        if (!name) {
+            alert('请输入分类名称');
+            return;
+        }
+
+        // 检查名称是否重复（对于新增）
+        if (!editId && categories.some(c => c.name === name)) {
+            alert('该分类已存在');
+            return;
+        }
+
+        if (editId) {
+            // 编辑现有分类
+            const idx = categories.findIndex(c => c.id === editId);
+            if (idx !== -1) {
+                const oldName = categories[idx].name;
+                categories[idx] = { id: name, name: name, type: type };
+                
+                // 更新所有使用该分类的影片
+                const movies = getMovies();
+                movies.forEach(m => {
+                    if (m.category === oldName) {
+                        m.category = name;
+                    }
+                });
+                saveMovies(movies);
+                filteredMovies = movies;
+            }
+        } else {
+            // 新增分类
+            categories.push({ id: name, name: name, type: type });
+        }
+
+        saveCategories(categories);
+        closeCategoryModal();
+        renderCategories();
+        
+        // 同时更新影片表单中的分类下拉选项
+        updateCategorySelect();
+        
+        alert(editId ? '分类已更新！' : '分类已添加！');
+    }
+
+    function deleteCategory(id) {
+        const categories = getCategories();
+        const cat = categories.find(c => c.id === id);
+        if (!cat) return;
+        
+        const movies = getMovies();
+        const usedCount = movies.filter(m => m.category === id).length;
+        
+        if (usedCount > 0) {
+            if (!confirm(`该分类下有 ${usedCount} 部影片，确定要删除吗？影片的分类将被清除。`)) {
+                return;
+            }
+            // 将使用该分类的影片改为无分类
+            movies.forEach(m => {
+                if (m.category === id) {
+                    m.category = '';
+                }
+            });
+            saveMovies(movies);
+            filteredMovies = movies;
+        } else {
+            if (!confirm('确定要删除该分类吗？')) {
+                return;
+            }
+        }
+        
+        const newCategories = categories.filter(c => c.id !== id);
+        saveCategories(newCategories);
+        renderCategories();
+        updateCategorySelect();
+        alert('分类已删除');
+    }
+
+    function updateCategorySelect() {
+        const categories = getCategories();
+        const select = document.getElementById('f-category');
+        if (!select) return;
+        
+        // 保存当前选中值
+        const currentValue = select.value;
+        
+        // 只保留电影类的选项
+        const movieTypes = ['movie'];
+        const filteredCats = categories.filter(c => movieTypes.includes(c.type));
+        
+        select.innerHTML = filteredCats.map(c => 
+            `<option value="${c.name}">${c.name}</option>`
+        ).join('');
+        
+        // 恢复选中值（如果存在）
+        if (currentValue) {
+            select.value = currentValue;
+        }
+    }
+
+    function renderCategories() {
+        const categories = getCategories();
+        const movies = getMovies();
+        
+        // 统计每个分类下的影片数量
+        const countMap = {};
+        movies.forEach(m => {
+            if (m.category) {
+                countMap[m.category] = (countMap[m.category] || 0) + 1;
+            }
+        });
+
+        const typeLabels = {
+            'movie': '电影类',
+            'drama': '剧集类',
+            'anime': '动漫类',
+            'variety': '综艺类'
+        };
+
+        document.getElementById('categoryList').innerHTML = categories
+            .sort((a, b) => {
+                // 按类型分组，然后按名称排序
+                if (a.type !== b.type) return a.type.localeCompare(b.type);
+                return a.name.localeCompare(b.name);
+            })
+            .map(cat => {
+                const count = countMap[cat.name] || 0;
+                const badgeClass = cat.type === 'movie' ? 'movie' : 
+                                  cat.type === 'drama' ? 'drama' : 
+                                  cat.type === 'anime' ? 'anime' : 'variety';
+                return `
+                <div style="background: #2a2a2a; border-radius: 8px; padding: 15px; display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="badge badge-${badgeClass}">${cat.name}</span>
+                        <span style="color: var(--text-gray); font-size: 0.8rem;">${typeLabels[cat.type] || cat.type}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="color: var(--text-gray); font-size: 0.85rem;">${count} 部</span>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-edit" style="padding: 4px 10px; font-size: 0.8rem;" onclick="openCategoryModal('${cat.id}')">编辑</button>
+                            <button class="btn btn-danger" style="padding: 4px 10px; font-size: 0.8rem;" onclick="deleteCategory('${cat.id}')">删除</button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+    }
+
+    // ===========================
+    // 导入/导出
+    // ===========================
+    function exportData() {
+        const movies = getMovies();
+        const blob = new Blob([JSON.stringify(movies, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'movies-' + new Date().toISOString().split('T')[0] + '.json';
+        a.click();
+    }
+
+    function importData() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json';
+        input.onchange = e => {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data)) {
+                        if (confirm(`导入 ${data.length} 条数据？这将覆盖现有数据！`)) {
+                            saveMovies(data);
+                            filteredMovies = data;
+                            renderMoviesTable();
+                            renderDashboard();
+                            alert('导入成功！');
+                        }
+                    } else {
+                        alert('文件格式不正确');
+                    }
+                } catch {
+                    alert('解析失败，请检查文件格式');
+                }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+
+    // ===========================
+    // 推荐管理
+    // ===========================
+    const DEFAULT_RECOMMENDS = [
+        { id: 1, movieId: 1, movieTitle: "热辣滚烫", position: "slider", label: "热播推荐", sort: 1 },
+        { id: 2, movieId: 2, movieTitle: "第二十条", position: "slider", label: "高分好评", sort: 2 },
+        { id: 3, movieId: 3, movieTitle: "飞驰人生2", position: "slider", label: "喜剧专区", sort: 3 },
+        { id: 4, movieId: 11, movieTitle: "繁花", position: "featured", label: "热播国剧", sort: 1 },
+        { id: 5, movieId: 13, movieTitle: "狂飙", position: "featured", label: "经典剧集", sort: 2 },
+        { id: 6, movieId: 10, movieTitle: "长安三万里", position: "topic", label: "暑期档动画", sort: 1 },
+    ];
+
+    function getRecommends() {
+        const data = localStorage.getItem('adminRecommends');
+        if (!data) {
+            localStorage.setItem('adminRecommends', JSON.stringify(DEFAULT_RECOMMENDS));
+            return DEFAULT_RECOMMENDS;
+        }
+        return JSON.parse(data);
+    }
+
+    function saveRecommends(recommends) {
+        localStorage.setItem('adminRecommends', JSON.stringify(recommends));
+    }
+
+    function renderRecommendPage() {
+        const type = document.getElementById('recommendType').value;
+        renderRecommendList(type);
+    }
+
+    function renderRecommendList(type = 'all') {
+        const recommends = getRecommends();
+        const movies = getMovies();
+        let filtered = type === 'all' ? recommends : recommends.filter(r => r.position === type);
+        
+        document.getElementById('recommendTable').innerHTML = filtered.map(r => `
+            <tr>
+                <td><input type="checkbox" class="recommend-cb" value="${r.id}"></td>
+                <td>${r.movieTitle}</td>
+                <td>${getPositionBadge(r.position)}</td>
+                <td><span class="badge badge-movie">${r.label}</span></td>
+                <td>${r.sort}</td>
+                <td>
+                    <button class="btn btn-edit" onclick="editRecommend(${r.id})">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteRecommend(${r.id})">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getPositionBadge(position) {
+        const map = {
+            'slider': '<span class="badge badge-drama">幻灯片</span>',
+            'featured': '<span class="badge badge-variety">精选</span>',
+            'topic': '<span class="badge badge-anime">专题</span>',
+            'hot': '<span class="badge badge-movie">热门</span>'
+        };
+        return map[position] || '<span class="badge badge-short">普通</span>';
+    }
+
+    function openRecommendModal(id = null) {
+        const movies = getMovies();
+        const movieOptions = movies.map(m => `<option value="${m.id}">${m.title}</option>`).join('');
+        const recommends = getRecommends();
+        const rec = id ? recommends.find(r => r.id === id) : null;
+        
+        const modal = document.createElement('div');
+        modal.id = 'recommendModal';
+        modal.className = 'modal show';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3>${id ? '编辑推荐' : '添加推荐'}</h3>
+                    <button class="close" onclick="closeRecommendModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>选择影片</label>
+                        <select id="rec-movie" required>
+                            <option value="">-- 选择影片 --</option>
+                            ${movieOptions}
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>推荐位置</label>
+                            <select id="rec-position">
+                                <option value="slider" ${rec?.position === 'slider' ? 'selected' : ''}>幻灯片推荐</option>
+                                <option value="featured" ${rec?.position === 'featured' ? 'selected' : ''}>精选推荐</option>
+                                <option value="topic" ${rec?.position === 'topic' ? 'selected' : ''}>专题推荐</option>
+                                <option value="hot" ${rec?.position === 'hot' ? 'selected' : ''}>热门推荐</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>排序</label>
+                            <input type="number" id="rec-sort" value="${rec?.sort || 1}" min="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>推荐标签</label>
+                        <input type="text" id="rec-label" value="${rec?.label || ''}" placeholder="如：热播推荐、高分好评">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeRecommendModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveRecommend(${id || 0})">保存</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        if (rec?.movieId) document.getElementById('rec-movie').value = rec.movieId;
+    }
+
+    function closeRecommendModal() {
+        const modal = document.getElementById('recommendModal');
+        if (modal) modal.remove();
+    }
+
+    function saveRecommend(id) {
+        const movieId = parseInt(document.getElementById('rec-movie').value);
+        const position = document.getElementById('rec-position').value;
+        const sort = parseInt(document.getElementById('rec-sort').value);
+        const label = document.getElementById('rec-label').value.trim();
+        const movies = getMovies();
+        const movie = movies.find(m => m.id === movieId);
+        
+        if (!movieId || !label) {
+            alert('请选择影片并填写推荐标签！');
+            return;
+        }
+        
+        const recommends = getRecommends();
+        if (id) {
+            const index = recommends.findIndex(r => r.id === id);
+            recommends[index] = { id, movieId, movieTitle: movie.title, position, label, sort };
+        } else {
+            recommends.push({ id: Date.now(), movieId, movieTitle: movie.title, position, label, sort });
+        }
+        saveRecommends(recommends);
+        closeRecommendModal();
+        renderRecommendList();
+    }
+
+    function editRecommend(id) { openRecommendModal(id); }
+    
+    function deleteRecommend(id) {
+        if (!confirm('确定删除此推荐？')) return;
+        let recommends = getRecommends();
+        recommends = recommends.filter(r => r.id !== id);
+        saveRecommends(recommends);
+        renderRecommendList();
+    }
+
+    function toggleSelectAllRecommend() {
+        const checked = document.getElementById('selectAllRecommend').checked;
+        document.querySelectorAll('.recommend-cb').forEach(cb => cb.checked = checked);
+    }
+
+    // ===========================
+    // 外部链接管理
+    // ===========================
+    function getLinksData() {
+        const data = localStorage.getItem('adminLinks');
+        if (!data) return [];
+        return JSON.parse(data);
+    }
+
+    function saveLinksData(links) {
+        localStorage.setItem('adminLinks', JSON.stringify(links));
+    }
+
+    function renderLinksPage() {
+        const type = document.getElementById('linkType').value;
+        renderLinksList(type);
+    }
+
+    function renderLinksList(type = 'all') {
+        const movies = getMovies();
+        let html = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-gray);">暂无链接数据<br><small>在影视管理中编辑影片可添加云播、磁力、下载链接</small></td></tr>';
+        
+        // 从电影数据中提取链接
+        const allLinks = [];
+        movies.forEach(m => {
+            // 在线云播（支持多链接）
+            if (m.cloudPlay && typeof m.cloudPlay === 'object') {
+                const qualities = ['4K', '1080P', '720P', '其它'];
+                qualities.forEach(q => {
+                    const links = m.cloudPlay[q] || [];
+                    links.forEach((l, i) => {
+                        const name = l.name || `${q}线路${i+1}`;
+                        allLinks.push({ id: 'cp'+m.id+'_'+q+'_'+i, name: '云播-'+m.title+'-'+name, movieTitle: m.title, type: 'cloudplay', clicks: 0 });
+                    });
+                });
+            } else if (m.cloudPlay && typeof m.cloudPlay === 'string' && m.cloudPlay.trim()) {
+                // 兼容旧格式
+                allLinks.push({ id: 'cp'+m.id, name: '云播-'+m.title, movieTitle: m.title, type: 'cloudplay', clicks: 0 });
+            }
+            // 磁力/网盘链接
+            if (m.magnetLinks && typeof m.magnetLinks === 'object') {
+                const qualities = ['4K', '1080P', '720P', '其它'];
+                qualities.forEach(q => {
+                    const links = m.magnetLinks[q] || [];
+                    links.forEach((l, i) => {
+                        const name = l.name || `${q}磁力${i+1}`;
+                        allLinks.push({ id: 'mg'+m.id+'_'+q+'_'+i, name: '磁力-'+m.title+'-'+name, movieTitle: m.title, type: 'magnet', clicks: 0 });
+                    });
+                });
+            }
+            // 普通下载链接
+            if (m.downloadLinks && typeof m.downloadLinks === 'object') {
+                const qualities = ['4K', '1080P', '720P', '其它'];
+                qualities.forEach(q => {
+                    const links = m.downloadLinks[q] || [];
+                    links.forEach((l, i) => {
+                        const name = l.name || `${q}下载${i+1}`;
+                        allLinks.push({ id: 'dl'+m.id+'_'+q+'_'+i, name: '下载-'+m.title+'-'+name, movieTitle: m.title, type: 'download', clicks: 0 });
+                    });
+                });
+            }
+        });
+        
+        let filtered = type === 'all' ? allLinks : allLinks.filter(l => l.type === type);
+        
+        if (filtered.length > 0) {
+            html = filtered.map(l => `
+                <tr>
+                    <td><input type="checkbox" class="link-cb" value="${l.id}"></td>
+                    <td>${l.name}</td>
+                    <td>${l.movieTitle}</td>
+                    <td>${getLinkTypeBadge(l.type)}</td>
+                    <td>${l.clicks}</td>
+                    <td>
+                        <button class="btn btn-edit" onclick="editMovieLink(${l.id.replace(/[^0-9]/g,'')})">编辑</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        document.getElementById('linksTable').innerHTML = html;
+    }
+
+    function getLinkTypeBadge(type) {
+        const map = {
+            'cloudplay': '<span class="badge badge-drama">云播</span>',
+            'magnet': '<span class="badge badge-variety">磁力</span>',
+            'download': '<span class="badge badge-anime">下载</span>',
+            'trailer': '<span class="badge badge-movie">预告片</span>'
+        };
+        return map[type] || '<span class="badge badge-short">其他</span>';
+    }
+
+    function openLinkModal() { alert('请在影视管理中编辑影片来管理链接'); }
+    
+    function editMovieLink(movieId) {
+        switchPage('movies');
+        setTimeout(() => {
+            const movies = getMovies();
+            const movie = movies.find(m => m.id === parseInt(movieId));
+            if (movie) openEditModal(movie.id);
+        }, 100);
+    }
+
+    function toggleSelectAllLink() {
+        const checked = document.getElementById('selectAllLink').checked;
+        document.querySelectorAll('.link-cb').forEach(cb => cb.checked = checked);
+    }
+
+    // ===========================
+    // 数据统计
+    // ===========================
+    function renderStatisticsPage() {
+        const movies = getMovies();
+        
+        // 影片总数
+        document.getElementById('stat-total-movies').textContent = movies.length;
+        
+        // 今日浏览（模拟数据）
+        const stats = JSON.parse(localStorage.getItem('siteStats') || '{"todayViews":0,"totalSearches":0}');
+        document.getElementById('stat-today-views').textContent = stats.todayViews || 0;
+        document.getElementById('stat-total-searches').textContent = stats.totalSearches || 0;
+        
+        // 影片点击排行
+        const clickStats = JSON.parse(localStorage.getItem('movieClickStats') || '{}');
+        const topMovies = movies
+            .map(m => ({ title: m.title, clicks: clickStats[m.id] || 0, rating: m.rating }))
+            .sort((a, b) => b.clicks - a.clicks)
+            .slice(0, 10);
+        
+        document.getElementById('topMoviesList').innerHTML = topMovies.length > 0 ? topMovies.map((m, i) => `
+            <div style="display:flex;align-items:center;margin-bottom:10px;padding:8px;background:rgba(255,255,255,0.03);border-radius:4px;">
+                <span style="width:24px;height:24px;background:${i<3?'var(--primary-color)':'#444'};border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:bold;margin-right:10px;">${i+1}</span>
+                <span style="flex:1;">${m.title}</span>
+                <span style="color:var(--text-gray);font-size:0.85rem;">${m.clicks} 点击</span>
+            </div>
+        `).join('') : '<div style="color:var(--text-gray);text-align:center;padding:20px;">暂无数据</div>';
+        
+        // 搜索热词
+        const searchStats = JSON.parse(localStorage.getItem('searchStats') || '{}');
+        const topSearches = Object.entries(searchStats)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 10);
+        
+        document.getElementById('searchHotList').innerHTML = topSearches.length > 0 ? topSearches.map(([word, count], i) => `
+            <div style="display:flex;align-items:center;margin-bottom:10px;padding:8px;background:rgba(255,255,255,0.03);border-radius:4px;">
+                <span style="width:24px;height:24px;background:${i<3?'var(--warning)':'#444'};border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:bold;margin-right:10px;">${i+1}</span>
+                <span style="flex:1;">${word}</span>
+                <span style="color:var(--text-gray);font-size:0.85rem;">${count} 次</span>
+            </div>
+        `).join('') : '<div style="color:var(--text-gray);text-align:center;padding:20px;">暂无数据<br><small>用户搜索后会自动记录</small></div>';
+        
+        // 分类统计
+        const categoryCount = {};
+        movies.forEach(m => {
+            const cat = m.category || '其他';
+            categoryCount[cat] = (categoryCount[cat] || 0) + 1;
+        });
+        
+        document.getElementById('categoryStatsList').innerHTML = Object.entries(categoryCount).map(([cat, count]) => `
+            <div style="display:flex;align-items:center;margin-bottom:8px;">
+                <span style="width:80px;">${cat}</span>
+                <div style="flex:1;height:20px;background:#333;border-radius:4px;overflow:hidden;margin:0 10px;">
+                    <div style="width:${(count/movies.length*100).toFixed(1)}%;height:100%;background:linear-gradient(90deg,var(--primary-color),#ff6b6b);border-radius:4px;"></div>
+                </div>
+                <span style="width:50px;text-align:right;">${count}</span>
+            </div>
+        `).join('');
+    }
+
+    // ===========================
+    // 访问分析
+    // ===========================
+    function renderAnalyticsPage() {
+        const analytics = JSON.parse(localStorage.getItem('analyticsData') || '{"totalPV":0,"totalUV":0,"avgTime":0,"bounceRate":0}');
+        
+        document.getElementById('stat-total-pv').textContent = analytics.totalPV.toLocaleString();
+        document.getElementById('stat-total-uv').textContent = analytics.totalUV.toLocaleString();
+        document.getElementById('stat-avg-time').textContent = formatTime(analytics.avgTime);
+        document.getElementById('stat-bounce-rate').textContent = analytics.bounceRate.toFixed(1) + '%';
+        
+        // 链接点击排行
+        const links = getLinksData();
+        document.getElementById('linkClickList').innerHTML = links.length > 0 ? links
+            .sort((a, b) => (b.clicks || 0) - (a.clicks || 0))
+            .slice(0, 5)
+            .map(l => `
+                <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #333;">
+                    <span>${l.name}</span>
+                    <span style="color:var(--primary-color);">${l.clicks || 0}</span>
+                </div>
+            `).join('') : '<div style="color:var(--text-gray);text-align:center;padding:20px;">暂无数据</div>';
+        
+        // 外部链接分析
+        const externalLinks = JSON.parse(localStorage.getItem('externalLinks') || '{}');
+        const extList = Object.entries(externalLinks).map(([url, data]) => ({
+            url: url.substring(0, 40) + (url.length > 40 ? '...' : ''),
+            clicks: data.clicks || 0,
+            lastClick: data.lastClick || '从未'
+        }));
+        
+        document.getElementById('externalLinkList').innerHTML = extList.length > 0 ? extList.map(l => `
+            <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #333;">
+                <span style="font-size:0.85rem;color:var(--text-gray);">${l.url}</span>
+                <span style="color:var(--success);">${l.clicks}</span>
+            </div>
+        `).join('') : '<div style="color:var(--text-gray);text-align:center;padding:20px;">暂无数据</div>';
+    }
+
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // ===========================
+    // 广告管理 - 支持API和CTR统计
+    // ===========================
+    let adsData = [];
+
+    // 从API加载广告数据
+    async function loadAdsFromAPI() {
+        try {
+            const token = localStorage.getItem('adminToken');
+            const response = await fetch(`${API_BASE_URL}/api/admin/ads`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (response.ok) {
+                const result = await response.json();
+                adsData = result.data || [];
+                // 同时保存到localStorage作为备份
+                localStorage.setItem('adminAds', JSON.stringify(adsData));
+                return adsData;
+            }
+        } catch (error) {
+            console.error('从API加载广告失败:', error);
+        }
+        // 回退到本地存储
+        const local = localStorage.getItem('adminAds');
+        adsData = local ? JSON.parse(local) : [];
+        return adsData;
+    }
+
+    // 计算CTR
+    function calculateCTR(clicks, impressions) {
+        if (!impressions || impressions === 0) return '0.00%';
+        return ((clicks / impressions) * 100).toFixed(2) + '%';
+    }
+
+    // 获取CTR颜色（用于可视化）
+    function getCTRColor(ctr) {
+        const value = parseFloat(ctr);
+        if (value >= 5) return '#28a745'; // 绿色 - 优秀
+        if (value >= 2) return '#17a2b8'; // 蓝色 - 良好
+        if (value >= 1) return '#ffc107'; // 黄色 - 一般
+        return '#dc3545'; // 红色 - 较差
+    }
+
+    function renderAdvertisingPage() {
+        loadAdsFromAPI().then(() => {
+            const type = document.getElementById('adType').value;
+            renderAdsList(type);
+        });
+    }
+
+    function renderAdsList(type = 'all') {
+        let filtered = type === 'all' ? adsData : adsData.filter(a => a.type === type);
+        
+        if (filtered.length === 0) {
+            document.getElementById('adsTable').innerHTML = `
+                <tr><td colspan="10" style="text-align: center; padding: 40px; color: #666;">
+                    暂无广告数据，点击"添加广告"创建
+                </td></tr>
+            `;
+            return;
+        }
+        
+        document.getElementById('adsTable').innerHTML = filtered.map(a => {
+            const ctr = calculateCTR(a.clicks, a.impressions);
+            const ctrColor = getCTRColor(ctr);
+            const statusText = a.status === 1 ? '投放中' : '已暂停';
+            const statusClass = a.status === 1 ? 'badge-anime' : 'badge-movie';
+            
+            // 格式化日期
+            const formatDate = (timestamp) => {
+                if (!timestamp) return '-';
+                const date = new Date(timestamp * 1000);
+                return date.toLocaleDateString('zh-CN');
+            };
+            
+            return `
+            <tr>
+                <td>${a.name}</td>
+                <td>${getAdTypeBadge(a.type)}</td>
+                <td>${a.position || '-'}</td>
+                <td><span class="badge ${statusClass}">${statusText}</span></td>
+                <td>${formatDate(a.start_date)}</td>
+                <td>${formatDate(a.end_date)}</td>
+                <td>${a.impressions || 0}</td>
+                <td>${a.clicks || 0}</td>
+                <td style="color: ${ctrColor}; font-weight: 600;">${ctr}</td>
+                <td>
+                    <button class="btn btn-edit" onclick="editAd(${a.id})">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteAd(${a.id})">删除</button>
+                </td>
+            </tr>
+        `}).join('');
+    }
+
+    function getAdTypeBadge(type) {
+        const map = { 
+            'banner': '<span class="badge badge-drama">横幅</span>', 
+            'popup': '<span class="badge badge-variety">弹窗</span>', 
+            'floating': '<span class="badge badge-anime">浮动</span>',
+            'carousel': '<span class="badge badge-short">轮播</span>'
+        };
+        return map[type] || '<span class="badge badge-short">其他</span>';
+    }
+
+    function openAdModal(id = null) {
+        const ad = id ? adsData.find(a => a.id === id) : null;
+        
+        const modal = document.createElement('div');
+        modal.id = 'adModal';
+        modal.className = 'modal show';
+        
+        // 转换日期格式用于input[type="date"]
+        const formatDateForInput = (timestamp) => {
+            if (!timestamp) return '';
+            const date = new Date(timestamp * 1000);
+            return date.toISOString().split('T')[0];
+        };
+        
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h3>${id ? '编辑广告' : '添加广告'}</h3>
+                    <button class="close" onclick="closeAdModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>广告名称 *</label>
+                        <input type="text" id="ad-name" value="${ad?.name || ''}" placeholder="如：首页顶部横幅">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>广告类型</label>
+                            <select id="ad-type">
+                                <option value="banner" ${ad?.type === 'banner' ? 'selected' : ''}>横幅广告</option>
+                                <option value="carousel" ${ad?.type === 'carousel' ? 'selected' : ''}>轮播广告</option>
+                                <option value="popup" ${ad?.type === 'popup' ? 'selected' : ''}>弹窗广告</option>
+                                <option value="floating" ${ad?.type === 'floating' ? 'selected' : ''}>浮动广告</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>显示位置</label>
+                            <select id="ad-position">
+                                <option value="header" ${ad?.position === 'header' ? 'selected' : ''}>页头</option>
+                                <option value="carousel" ${ad?.position === 'carousel' ? 'selected' : ''}>轮播区</option>
+                                <option value="sidebar" ${ad?.position === 'sidebar' ? 'selected' : ''}>侧边栏</option>
+                                <option value="float" ${ad?.position === 'float' ? 'selected' : ''}>浮动</option>
+                                <option value="footer" ${ad?.position === 'footer' ? 'selected' : ''}>页脚</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>权重</label>
+                            <input type="number" id="ad-weight" value="${ad?.weight || 1}" min="1" max="100" placeholder="1-100">
+                            <small style="color: #666;">权重越高展示概率越大</small>
+                        </div>
+                        <div class="form-group">
+                            <label>最大展示次数</label>
+                            <input type="number" id="ad-max-impressions" value="${ad?.max_impressions || ''}" min="0" placeholder="不限">
+                            <small style="color: #666;">达到后自动停止投放</small>
+                        </div>
+                    </div>
+                    <hr style="border-color: #333; margin: 15px 0;">
+                    <h4 style="margin-bottom: 10px; color: #ccc;">广告内容</h4>
+                    <div class="form-group">
+                        <label>标题</label>
+                        <input type="text" id="ad-title" value="${ad?.title || ''}" placeholder="广告标题">
+                    </div>
+                    <div class="form-group">
+                        <label>描述</label>
+                        <input type="text" id="ad-desc" value="${ad?.description || ''}" placeholder="广告描述文字">
+                    </div>
+                    <div class="form-group">
+                        <label>链接地址</label>
+                        <input type="text" id="ad-link" value="${ad?.link_url || ''}" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>图片URL</label>
+                        <input type="text" id="ad-image" value="${ad?.image_url || ''}" placeholder="https://...">
+                    </div>
+                    <hr style="border-color: #333; margin: 15px 0;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>开始日期</label>
+                            <input type="date" id="ad-start" value="${formatDateForInput(ad?.start_date)}">
+                        </div>
+                        <div class="form-group">
+                            <label>结束日期</label>
+                            <input type="date" id="ad-end" value="${formatDateForInput(ad?.end_date)}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="ad-status">
+                            <option value="1" ${ad?.status === 1 ? 'selected' : ''}>投放中</option>
+                            <option value="0" ${ad?.status === 0 ? 'selected' : ''}>已暂停</option>
+                        </select>
+                    </div>
+                    ${id ? `
+                    <hr style="border-color: #333; margin: 15px 0;">
+                    <h4 style="margin-bottom: 10px; color: #ccc;">统计数据</h4>
+                    <div class="form-row" style="background: #2a2a2a; padding: 15px; border-radius: 6px;">
+                        <div style="text-align: center; flex: 1;">
+                            <div style="font-size: 1.5rem; font-weight: 600; color: #17a2b8;">${ad?.impressions || 0}</div>
+                            <div style="font-size: 0.8rem; color: #666;">曝光量</div>
+                        </div>
+                        <div style="text-align: center; flex: 1;">
+                            <div style="font-size: 1.5rem; font-weight: 600; color: #28a745;">${ad?.clicks || 0}</div>
+                            <div style="font-size: 0.8rem; color: #666;">点击量</div>
+                        </div>
+                        <div style="text-align: center; flex: 1;">
+                            <div style="font-size: 1.5rem; font-weight: 600; color: ${getCTRColor(calculateCTR(ad?.clicks, ad?.impressions))};">${calculateCTR(ad?.clicks, ad?.impressions)}</div>
+                            <div style="font-size: 0.8rem; color: #666;">CTR</div>
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeAdModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveAd(${id || 0})">保存</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    function closeAdModal() {
+        const modal = document.getElementById('adModal');
+        if (modal) modal.remove();
+    }
+
+    async function saveAd(id) {
+        const name = document.getElementById('ad-name').value.trim();
+        if (!name) {
+            alert('请输入广告名称！');
+            return;
+        }
+        
+        // 转换日期为时间戳
+        const startDateVal = document.getElementById('ad-start').value;
+        const endDateVal = document.getElementById('ad-end').value;
+        
+        const ad = {
+            name: name,
+            type: document.getElementById('ad-type').value,
+            position: document.getElementById('ad-position').value,
+            title: document.getElementById('ad-title').value.trim(),
+            description: document.getElementById('ad-desc').value.trim(),
+            image_url: document.getElementById('ad-image').value.trim(),
+            link_url: document.getElementById('ad-link').value.trim(),
+            status: parseInt(document.getElementById('ad-status').value),
+            start_date: startDateVal ? Math.floor(new Date(startDateVal).getTime() / 1000) : null,
+            end_date: endDateVal ? Math.floor(new Date(endDateVal).getTime() / 1000) : null,
+            weight: parseInt(document.getElementById('ad-weight').value) || 1,
+            max_impressions: parseInt(document.getElementById('ad-max-impressions').value) || null
+        };
+        
+        try {
+            const token = localStorage.getItem('adminToken');
+            const url = id ? `${API_BASE_URL}/api/admin/ads/${id}` : `${API_BASE_URL}/api/admin/ads`;
+            const method = id ? 'PUT' : 'POST';
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(ad)
+            });
+            
+            if (response.ok) {
+                closeAdModal();
+                await loadAdsFromAPI();
+                renderAdsList();
+                showNotification(id ? '广告更新成功' : '广告创建成功', 'success');
+            } else {
+                const error = await response.json();
+                alert('保存失败: ' + (error.message || '未知错误'));
+            }
+        } catch (error) {
+            console.error('保存广告失败:', error);
+            // 回退到本地存储
+            if (id) {
+                const index = adsData.findIndex(a => a.id === id);
+                ad.id = id;
+                ad.clicks = adsData[index]?.clicks || 0;
+                ad.impressions = adsData[index]?.impressions || 0;
+                adsData[index] = ad;
+            } else {
+                ad.id = Date.now();
+                ad.clicks = 0;
+                ad.impressions = 0;
+                adsData.push(ad);
+            }
+            localStorage.setItem('adminAds', JSON.stringify(adsData));
+            closeAdModal();
+            renderAdsList();
+        }
+    }
+
+    function editAd(id) { openAdModal(id); }
+    
+    async function deleteAd(id) {
+        if (!confirm('确定删除此广告？')) return;
+        
+        try {
+            const token = localStorage.getItem('adminToken');
+            const response = await fetch(`${API_BASE_URL}/api/admin/ads/${id}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                await loadAdsFromAPI();
+                renderAdsList();
+                showNotification('广告删除成功', 'success');
+            } else {
+                alert('删除失败');
+            }
+        } catch (error) {
+            console.error('删除广告失败:', error);
+            // 回退到本地存储
+            adsData = adsData.filter(a => a.id !== id);
+            localStorage.setItem('adminAds', JSON.stringify(adsData));
+            renderAdsList();
+        }
+    }
+
+    // ===========================
+    // 广告报表（收益分析）
+    // ===========================
+    let adReportData = {
+        dailyStats: [],
+        pageStats: [],
+        positionStats: [],
+        lowPerformingAds: []
+    };
+
+    async function loadAdReportData() {
+        try {
+            const token = localStorage.getItem('adminToken');
+            
+            // 获取每日统计
+            const dailyRes = await fetch(`${API_BASE_URL}/api/admin/ad-stats/daily`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (dailyRes.ok) adReportData.dailyStats = await dailyRes.json();
+
+            // 获取页面统计
+            const pageRes = await fetch(`${API_BASE_URL}/api/admin/ad-stats/by-page`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (pageRes.ok) adReportData.pageStats = await pageRes.json();
+
+            // 获取位置统计
+            const posRes = await fetch(`${API_BASE_URL}/api/admin/ad-stats/by-position`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (posRes.ok) adReportData.positionStats = await posRes.json();
+
+            // 获取低效广告
+            const lowRes = await fetch(`${API_BASE_URL}/api/admin/ad-stats/low-performing`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (lowRes.ok) adReportData.lowPerformingAds = await lowRes.json();
+
+        } catch (error) {
+            console.error('加载广告报表失败:', error);
+        }
+    }
+
+    function renderAdReportPage() {
+        loadAdReportData().then(() => {
+            renderAdReportContent();
+        });
+    }
+
+    function renderAdReportContent() {
+        const { dailyStats, pageStats, positionStats, lowPerformingAds } = adReportData;
+        
+        // 计算汇总数据
+        const totalRevenue = dailyStats.reduce((sum, d) => sum + (d.revenue_est || 0), 0);
+        const totalClicks = dailyStats.reduce((sum, d) => sum + (d.clicks || 0), 0);
+        const totalImpressions = dailyStats.reduce((sum, d) => sum + (d.impressions || 0), 0);
+        const avgCTR = totalImpressions > 0 ? ((totalClicks / totalImpressions) * 100).toFixed(2) : 0;
+
+        const content = document.getElementById('mainContent');
+        content.innerHTML = `
+            <div class="page-header">
+                <h2>广告收益报表</h2>
+                <button class="btn btn-primary" onclick="refreshAdReport()">刷新数据</button>
+            </div>
+
+            <!-- 汇总卡片 -->
+            <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 30px;">
+                <div class="stat-card">
+                    <div class="stat-label">总收益（预估）</div>
+                    <div class="stat-value" style="color: #28a745;">¥${totalRevenue.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">总点击</div>
+                    <div class="stat-value">${totalClicks.toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">总曝光</div>
+                    <div class="stat-value">${totalImpressions.toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">平均 CTR</div>
+                    <div class="stat-value" style="color: ${getCTRColor(avgCTR + '%')};">${avgCTR}%</div>
+                </div>
+            </div>
+
+            <!-- 页面收益排行 -->
+            <div class="card" style="margin-bottom: 30px;">
+                <div class="card-header">
+                    <h3>💰 哪个页面最赚钱</h3>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>页面</th>
+                                <th>曝光量</th>
+                                <th>点击量</th>
+                                <th>CTR</th>
+                                <th>预估收益</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${pageStats.length === 0 ? '<tr><td colspan="5" style="text-align: center; padding: 40px;">暂无数据</td></tr>' : 
+                                pageStats.sort((a, b) => b.revenue - a.revenue).map(p => `
+                                <tr>
+                                    <td><strong>${p.page}</strong></td>
+                                    <td>${p.impressions?.toLocaleString() || 0}</td>
+                                    <td>${p.clicks?.toLocaleString() || 0}</td>
+                                    <td style="color: ${getCTRColor((p.ctr * 100).toFixed(2) + '%')};">${(p.ctr * 100).toFixed(2)}%</td>
+                                    <td style="color: #28a745; font-weight: 600;">¥${p.revenue?.toFixed(2) || 0}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 广告位效果 -->
+            <div class="card" style="margin-bottom: 30px;">
+                <div class="card-header">
+                    <h3>📊 哪个广告位 CTR 最高</h3>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>位置</th>
+                                <th>曝光量</th>
+                                <th>点击量</th>
+                                <th>CTR</th>
+                                <th>效果评级</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${positionStats.length === 0 ? '<tr><td colspan="5" style="text-align: center; padding: 40px;">暂无数据</td></tr>' : 
+                                positionStats.sort((a, b) => b.ctr - a.ctr).map(p => `
+                                <tr>
+                                    <td><strong>${p.position}</strong></td>
+                                    <td>${p.impressions?.toLocaleString() || 0}</td>
+                                    <td>${p.clicks?.toLocaleString() || 0}</td>
+                                    <td style="color: ${getCTRColor((p.ctr * 100).toFixed(2) + '%')}; font-weight: 600;">${(p.ctr * 100).toFixed(2)}%</td>
+                                    <td>${getCTRRating(p.ctr)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 低效广告 -->
+            <div class="card" style="margin-bottom: 30px;">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>🚫 建议下线的广告（CTR < 1%）</h3>
+                    <span class="badge badge-movie">${lowPerformingAds.length} 个</span>
+                </div>
+                <div class="card-body">
+                    ${lowPerformingAds.length === 0 ? 
+                        '<p style="text-align: center; padding: 40px; color: #666;">暂无低效广告，继续保持！</p>' :
+                        `<table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>广告ID</th>
+                                    <th>曝光量</th>
+                                    <th>点击量</th>
+                                    <th>CTR</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${lowPerformingAds.map(ad => `
+                                    <tr>
+                                        <td>${ad.ad_id}</td>
+                                        <td>${ad.impressions}</td>
+                                        <td>${ad.clicks}</td>
+                                        <td style="color: #dc3545; font-weight: 600;">${ad.ctr_percent}%</td>
+                                        <td>
+                                            <button class="btn btn-danger" onclick="disableAd(${ad.ad_id})">下线</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>`
+                    }
+                </div>
+            </div>
+
+            <!-- 每日趋势 -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📈 最近30天收益趋势</h3>
+                </div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>曝光量</th>
+                                <th>点击量</th>
+                                <th>CTR</th>
+                                <th>预估收益</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${dailyStats.length === 0 ? '<tr><td colspan="5" style="text-align: center; padding: 40px;">暂无数据</td></tr>' : 
+                                dailyStats.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30).map(d => `
+                                <tr>
+                                    <td>${d.date}</td>
+                                    <td>${d.impressions?.toLocaleString() || 0}</td>
+                                    <td>${d.clicks?.toLocaleString() || 0}</td>
+                                    <td style="color: ${getCTRColor((d.ctr * 100).toFixed(2) + '%')};">${(d.ctr * 100).toFixed(2)}%</td>
+                                    <td style="color: #28a745;">¥${d.revenue_est?.toFixed(2) || 0}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    function getCTRRating(ctr) {
+        if (ctr >= 0.05) return '<span class="badge badge-anime">优秀 ⭐⭐⭐</span>';
+        if (ctr >= 0.02) return '<span class="badge badge-drama">良好 ⭐⭐</span>';
+        if (ctr >= 0.01) return '<span class="badge badge-variety">一般 ⭐</span>';
+        return '<span class="badge badge-movie">较差</span>';
+    }
+
+    function refreshAdReport() {
+        renderAdReportPage();
+        showNotification('报表数据已刷新', 'success');
+    }
+
+    async function disableAd(adId) {
+        if (!confirm('确定下线此广告？')) return;
+        
+        try {
+            const token = localStorage.getItem('adminToken');
+            const response = await fetch(`${API_BASE_URL}/api/admin/ads/${adId}/disable`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (response.ok) {
+                showNotification('广告已下线', 'success');
+                renderAdReportPage();
+            } else {
+                alert('操作失败');
+            }
+        } catch (error) {
+            console.error('下线广告失败:', error);
+        }
+    }
+
+    // ===========================
+    // 联盟营销
+    // ===========================
+    const DEFAULT_AFFILIATES = [
+        { id: 1, name: "影视会员推广", url: "https://example.com/vip", category: "会员", clicks: 0, conversions: 0 },
+        { id: 2, name: "影视周边商城", url: "https://example.com/shop", category: "周边", clicks: 0, conversions: 0 },
+    ];
+
+    function getAffiliates() {
+        const data = localStorage.getItem('adminAffiliates');
+        if (!data) {
+            localStorage.setItem('adminAffiliates', JSON.stringify(DEFAULT_AFFILIATES));
+            return DEFAULT_AFFILIATES;
+        }
+        return JSON.parse(data);
+    }
+
+    function saveAffiliates(affiliates) {
+        localStorage.setItem('adminAffiliates', JSON.stringify(affiliates));
+    }
+
+    function renderAffiliatePage() {
+        const affiliates = getAffiliates();
+        
+        // 统计
+        const totalClicks = affiliates.reduce((sum, a) => sum + (a.clicks || 0), 0);
+        const totalConversions = affiliates.reduce((sum, a) => sum + (a.conversions || 0), 0);
+        const rate = totalClicks > 0 ? ((totalConversions / totalClicks) * 100).toFixed(1) : 0;
+        
+        document.getElementById('stat-affiliate-total').textContent = affiliates.length;
+        document.getElementById('stat-affiliate-clicks').textContent = totalClicks;
+        document.getElementById('stat-affiliate-conversions').textContent = totalConversions;
+        document.getElementById('stat-affiliate-rate').textContent = rate + '%';
+        
+        // 表格
+        document.getElementById('affiliateTable').innerHTML = affiliates.map(a => `
+            <tr>
+                <td>${a.name}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">${a.url}</td>
+                <td>${a.category}</td>
+                <td>${a.clicks || 0}</td>
+                <td>${a.conversions || 0}</td>
+                <td>${a.clicks > 0 ? ((a.conversions / a.clicks) * 100).toFixed(1) : 0}%</td>
+                <td>
+                    <button class="btn btn-edit" onclick="editAffiliate(${a.id})">编辑</button>
+                    <button class="btn btn-danger" onclick="deleteAffiliate(${a.id})">删除</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function openAffiliateModal(id = null) {
+        const affiliates = getAffiliates();
+        const aff = id ? affiliates.find(a => a.id === id) : null;
+        
+        const modal = document.createElement('div');
+        modal.id = 'affiliateModal';
+        modal.className = 'modal show';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3>${id ? '编辑联盟链接' : '添加联盟链接'}</h3>
+                    <button class="close" onclick="closeAffiliateModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>链接名称</label>
+                        <input type="text" id="aff-name" value="${aff?.name || ''}" placeholder="如：影视会员推广">
+                    </div>
+                    <div class="form-group">
+                        <label>目标URL</label>
+                        <input type="url" id="aff-url" value="${aff?.url || ''}" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select id="aff-category">
+                            <option value="会员" ${aff?.category === '会员' ? 'selected' : ''}>会员推广</option>
+                            <option value="周边" ${aff?.category === '周边' ? 'selected' : ''}>周边商城</option>
+                            <option value="合作" ${aff?.category === '合作' ? 'selected' : ''}>合作平台</option>
+                            <option value="其他" ${aff?.category === '其他' ? 'selected' : ''}>其他</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeAffiliateModal()">取消</button>
+                    <button class="btn btn-primary" onclick="saveAffiliate(${id || 0})">保存</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    function closeAffiliateModal() {
+        const modal = document.getElementById('affiliateModal');
+        if (modal) modal.remove();
+    }
+
+    function saveAffiliate(id) {
+        const aff = {
+            name: document.getElementById('aff-name').value.trim(),
+            url: document.getElementById('aff-url').value.trim(),
+            category: document.getElementById('aff-category').value,
+            clicks: 0,
+            conversions: 0
+        };
+        
+        if (!aff.name || !aff.url) {
+            alert('请填写完整信息！');
+            return;
+        }
+        
+        const affiliates = getAffiliates();
+        if (id) {
+            const index = affiliates.findIndex(a => a.id === id);
+            aff.id = id;
+            aff.clicks = affiliates[index].clicks;
+            aff.conversions = affiliates[index].conversions;
+            affiliates[index] = aff;
+        } else {
+            aff.id = Date.now();
+            affiliates.push(aff);
+        }
+        saveAffiliates(affiliates);
+        closeAffiliateModal();
+        renderAffiliatePage();
+    }
+
+    function editAffiliate(id) { openAffiliateModal(id); }
+    
+    function deleteAffiliate(id) {
+        if (!confirm('确定删除此链接？')) return;
+        let affiliates = getAffiliates();
+        affiliates = affiliates.filter(a => a.id !== id);
+        saveAffiliates(affiliates);
+        renderAffiliatePage();
+    }
+
+    function exportAffiliateData() {
+        const affiliates = getAffiliates();
+        const data = JSON.stringify(affiliates, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'affiliate_data_' + new Date().toISOString().slice(0,10) + '.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    // ===========================
+    // 设置
+    // ===========================
+    function saveSettings() {
+        const name = document.getElementById('siteName').value;
+        const slogan = document.getElementById('siteSlogan').value;
+        const password = document.getElementById('newPassword').value;
+        localStorage.setItem('siteName', name);
+        localStorage.setItem('siteSlogan', slogan);
+        if (password) {
+            localStorage.setItem('adminPassword', password);
+        }
+        alert('设置已保存！');
+    }
+
+    // ===========================
+    // 退出登录
+    // ===========================
+    function logout() {
+        sessionStorage.removeItem('adminLoggedIn');
+        window.location.href = 'admin.html';
+    }
+
+    // 关闭弹窗（点击遮罩）
+    document.getElementById('movieModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    // 初始化
+    renderDashboard();
+</script>
+<script src="js/api.js"></script>
+<script src="js/admin-api.js"></script>
+<script>
+// Cloudflare API 适配层
+// 策略：拦截 localStorage 操作，同步到 API
+
+(function() {
+    // 保存原始的 localStorage 方法
+    const originalSetItem = localStorage.setItem;
+    const originalGetItem = localStorage.getItem;
+    
+    // 标记是否正在同步，防止循环
+    let isSyncing = false;
+    
+    // 拦截 localStorage.setItem
+    localStorage.setItem = function(key, value) {
+        // 先执行原始操作
+        originalSetItem.call(localStorage, key, value);
+        
+        // 同步到 API
+        if (!isSyncing) {
+            syncToAPI(key, value);
+        }
+    };
+    
+    // 同步数据到 API
+    async function syncToAPI(key, value) {
+        if (!AdminAPI.isLoggedIn()) return;
+        
+        try {
+            isSyncing = true;
+            const data = JSON.parse(value);
+            
+            switch(key) {
+                case 'adminMovies':
+                    // 电影数据通过单独 API 管理
+                    console.log('Movies updated, will sync on next save');
+                    break;
+                case 'adminCategories':
+                    for (const cat of data) {
+                        if (cat.id) {
+                            await AdminAPI.updateCategory(cat.id, cat);
+                        }
+                    }
+                    break;
+                case 'adminRecommends':
+                    await AdminAPI.updateRecommends(data);
+                    break;
+                case 'adminAds':
+                    await AdminAPI.updateRecommends({ ads: data });
+                    break;
+                case 'adminAffiliates':
+                    await AdminAPI.updateRecommends({ affiliates: data });
+                    break;
+                case 'adminLinks':
+                    await AdminAPI.updateRecommends({ links: data });
+                    break;
+            }
+        } catch (e) {
+            console.log('Sync to API failed:', e);
+        } finally {
+            isSyncing = false;
+        }
+    }
+    
+    // 页面加载时从 API 预加载数据
+    async function preloadDataFromAPI() {
+        if (!AdminAPI.isLoggedIn()) return;
+        
+        try {
+            console.log('Preloading data from API...');
+            
+            // 并行加载数据
+            const [movies, categories, recommends, ads, affiliates, links] = await Promise.all([
+                AdminAPI.getMovies().catch(() => null),
+                AdminAPI.getCategories().catch(() => null),
+                AdminAPI.getRecommends().catch(() => null),
+                AdminAPI.getAds().catch(() => null),
+                AdminAPI.getAffiliates().catch(() => null),
+                AdminAPI.getLinks().catch(() => null)
+            ]);
+            
+            isSyncing = true;
+            
+            if (movies && movies.length > 0) {
+                originalSetItem.call(localStorage, 'adminMovies', JSON.stringify(movies));
+            }
+            if (categories && categories.length > 0) {
+                originalSetItem.call(localStorage, 'adminCategories', JSON.stringify(categories));
+            }
+            if (recommends) {
+                originalSetItem.call(localStorage, 'adminRecommends', JSON.stringify(recommends));
+            }
+            if (ads && ads.length > 0) {
+                originalSetItem.call(localStorage, 'adminAds', JSON.stringify(ads));
+            }
+            if (affiliates && affiliates.length > 0) {
+                originalSetItem.call(localStorage, 'adminAffiliates', JSON.stringify(affiliates));
+            }
+            if (links && links.length > 0) {
+                originalSetItem.call(localStorage, 'adminLinks', JSON.stringify(links));
+            }
+            
+            console.log('Data preloaded from API');
+            
+            // 刷新页面显示
+            if (typeof renderDashboard === 'function') {
+                renderDashboard();
+            }
+            
+        } catch (e) {
+            console.log('Preload from API failed:', e);
+        } finally {
+            isSyncing = false;
+        }
+    }
+    
+    // 页面加载完成后预加载数据
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', preloadDataFromAPI);
+    } else {
+        preloadDataFromAPI();
+    }
+})();
+
+// 页面加载时检查登录状态
+document.addEventListener('DOMContentLoaded', function() {
+    // 检查是否已登录
+    if (!AdminAPI.isLoggedIn() && !sessionStorage.getItem('adminLoggedIn')) {
+        window.location.href = 'admin.html';
+        return;
+    }
+});
+</script>
+</body>
+</html>

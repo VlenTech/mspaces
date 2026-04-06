@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 - 电影空间</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+        :root {
+            --primary-color: #e50914;
+            --primary-dark: #b2070f;
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --bg-light: #f5f5f5;
+            --border-color: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        /* 顶部导航 */
+        .header { background: #fff; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary-color); text-decoration: none; }
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-gray); transition: var(--transition); }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        /* 页面标题 */
+        .page-header { background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)); color: #fff; padding: 60px 0; text-align: center; }
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .page-header p { opacity: 0.9; font-size: 1.1rem; }
+        /* 内容区域 */
+        .content-section { background: #fff; padding: 60px 0; margin-top: -30px; border-radius: 8px; box-shadow: var(--shadow); }
+        .content-box { background: #fff; padding: 40px; border-radius: 8px; }
+        .content-box h2 { color: var(--primary-color); font-size: 1.5rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-color); }
+        .content-box p { margin-bottom: 15px; color: var(--text-gray); font-size: 1rem; line-height: 1.8; }
+        /* 联系卡片 */
+        .contact-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 30px; }
+        .contact-card { background: var(--bg-light); padding: 30px; border-radius: 8px; text-align: center; transition: var(--transition); }
+        .contact-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+        .contact-card .icon { width: 60px; height: 60px; background: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+        .contact-card .icon svg { width: 30px; height: 30px; stroke: #fff; fill: none; }
+        .contact-card h3 { color: var(--text-dark); margin-bottom: 10px; font-size: 1.1rem; }
+        .contact-card p { color: var(--text-gray); font-size: 0.95rem; }
+        /* 页脚 */
+        .footer { background: #d4d4d4; padding: 50px 0 20px; margin-top: 60px; }
+        .footer-content { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 30px; }
+        .footer-logo h2 { font-size: 1.5rem; margin-bottom: 15px; color: #525252; }
+        .footer-logo p { color: #525252; font-size: 0.85rem; line-height: 1.8; }
+        .footer-links h4 { font-size: 1rem; margin-bottom: 15px; color: #1f1f1f; }
+        .footer-links ul { list-style: none; }
+        .footer-links ul li { margin-bottom: 10px; }
+        .footer-links ul li a { color: #525252; font-size: 0.9rem; transition: var(--transition); text-decoration: none; }
+        .footer-links ul li a:hover { color: var(--primary-color); }
+        .footer-bottom { text-align: center; padding-top: 20px; border-top: 1px solid #bbb; }
+        .footer-bottom p { color: #525252; font-size: 0.85rem; margin-bottom: 5px; }
+        @media (max-width: 768px) {
+            .footer-content { grid-template-columns: 1fr; gap: 30px; text-align: center; }
+            .page-header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="logo">电影空间</a>
+                <ul class="nav-links">
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="latest50.html">最新50部</a></li>
+                    <li><a href="category.html?type=电影">电影</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                    <li><a href="contact.html" class="active">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 页面标题 -->
+    <div class="page-header">
+        <div class="container">
+            <h1>联系我们</h1>
+            <p>有任何问题或建议，欢迎随时联系</p>
+        </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <section class="content-section">
+        <div class="container">
+            <div class="content-box">
+                <h2>联系方式</h2>
+                <p>我们非常重视每一位用户的反馈，如果您在使用过程中遇到任何问题，或者有任何建议想要提出，都可以通过以下方式联系我们：</p>
+                
+                <div class="contact-cards">
+                    <div class="contact-card">
+                        <div class="icon">
+                            <svg viewBox="0 0 24 24" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </div>
+                        <h3>电子邮箱</h3>
+                        <p>contact@mspaces.top<br>contact@wlentech.com</p>
+                    </div>
+                    <div class="contact-card">
+                        <div class="icon" style="background: #07C160;">
+                            <svg viewBox="0 0 24 24" stroke-width="2" fill="#fff"><path d="M8.5 13.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm7 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.36 5.23 3.5 6.86V22l4.09-2.24c.78.15 1.58.24 2.41.24 5.52 0 10-4.03 10-9s-4.48-9-10-9z"/></svg>
+                        </div>
+                        <h3>微信</h3>
+                        <p>sundelphi</p>
+                    </div>
+                    <div class="contact-card">
+                        <div class="icon" style="background: #12B7F5;">
+                            <svg viewBox="0 0 24 24" fill="#fff"><path d="M12.003 2c-2.265 0-6.29 1.364-6.29 7.325v1.195S3.55 14.96 3.55 17.474c0 .665.17 1.025.281 1.025.114 0 .902-.484 1.748-2.072 0 0-.18 2.197 1.904 3.967 0 0-1.77.495-1.77 1.182 0 .686 4.078.43 6.29.43 2.21 0 6.287.257 6.287-.43 0-.687-1.768-1.182-1.768-1.182 2.085-1.77 1.905-3.967 1.905-3.967.845 1.588 1.634 2.072 1.746 2.072.111 0 .283-.36.283-1.025 0-2.514-2.166-6.954-2.166-6.954V9.325C18.29 3.364 14.268 2 12.003 2z"/></svg>
+                        </div>
+                        <h3>QQ</h3>
+                        <p>15391785</p>
+                    </div>
+                </div>
+
+                <h2 style="margin-top: 40px;">商务合作</h2>
+                <p>如果您有商务合作意向，包括但不限于资源置换、广告投放、内容合作等，欢迎发送邮件至：<strong>business@wlentech.com</strong>，我们将在3个工作日内给予回复。</p>
+
+                <h2>反馈须知</h2>
+                <ul style="margin-left: 30px; margin-top: 15px; list-style: none; padding: 0;">
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>为了更好地解决您的问题，请详细描述遇到的情况</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>提供相关的截图或视频可以帮助我们更快定位问题</li>
+                    <li style="margin-bottom: 10px; display: flex; align-items: center;"><span style="width: 6px; height: 6px; background: var(--primary-color); border-radius: 50%; margin-right: 10px; flex-shrink: 0;"></span>一般问题我们将在24小时内回复，复杂问题可能需要更长时间</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=动画片">动画片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

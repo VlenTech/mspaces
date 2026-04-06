@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="电影详情页 - 电影空间">
+    <meta property="og:type" content="video.movie">
+    <meta property="og:site_name" content="电影空间">
+    <title>影片详情 - 电影空间</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=3">
+    <style>
+        :root {
+            --primary-color: #dc2626;
+            --primary-dark: #b91c1c;
+            --primary-light: #ef4444;
+            --bg-dark: #e5e5e5;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f0f0;
+            --bg-hover: #d4d4d4;
+            --text-white: #1f1f1f;
+            --text-gray: #525252;
+            --text-light: #737373;
+            --border-color: #d4d4d4;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-white);
+        min-height: 100vh;
+        line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+        /* 容器 - 与主页一致 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* 主容器 - 与主页一致 */
+        .detail-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 15px 40px;
+        }
+
+        /* 影片头部区域 - kpkuang风格 */
+        .detail-header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+            align-items: flex-start;
+        }
+
+        /* 海报区域 */
+        .detail-poster-wrap {
+            flex-shrink: 0;
+            width: 220px;
+        }
+        .detail-poster {
+            width: 220px;
+            max-height: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .detail-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .poster-badges {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .poster-badges span {
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .update-badge {
+            background: #22c55e;
+            color: #fff;
+        }
+        .date-badge {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        /* 影片信息区域 */
+        .detail-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .movie-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin: 0 0 10px 0;
+            line-height: 1;
+        }
+        .movie-title .year {
+            color: var(--text-gray);
+            font-weight: 400;
+            font-size: 1.5rem;
+            margin-left: 12px;
+        }
+        .movie-subtitle {
+            font-size: 1rem;
+            color: var(--text-gray);
+            margin-bottom: 15px;
+        }
+
+        /* 信息列表 */
+        .info-list {
+            margin-bottom: 15px;
+        }
+        .info-item {
+            display: flex;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .info-label {
+            width: 70px;
+            color: var(--text-gray);
+            flex-shrink: 0;
+        }
+        .info-value {
+            color: var(--text-white);
+            flex: 1;
+        }
+        .info-value a {
+            color: var(--primary-color);
+        }
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+        .info-value.tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .info-value.tag-list span {
+            padding: 2px 10px;
+            background: var(--bg-hover);
+            border-radius: 3px;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        /* 评分区域 - 行内显示 */
+        .rating-item .info-value {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .rating-score-inline {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ff9800;
+        }
+        .rating-label-inline {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+        .rating-votes-inline {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+
+        /* 播放按钮 */
+        .play-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .play-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        .play-btn.primary {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        .play-btn.primary:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+        .play-btn.secondary {
+            background: var(--bg-hover);
+            color: var(--text-white);
+            border: 1px solid var(--border-color);
+        }
+        .play-btn.secondary:hover {
+            background: #c0c0c0;
+        }
+
+        /* 内容区块 */
+        .content-block {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .block-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-white);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .block-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .block-icon {
+            width: 4px;
+            height: 20px;
+            background: var(--primary-color);
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .block-content {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        /* 剧照展示 */
+        .stills-gallery {
+            margin-top: 20px;
+        }
+        .stills-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        .stills-item {
+            position: relative;
+            aspect-ratio: 16/9;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: var(--bg-hover);
+        }
+        .stills-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .stills-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .stills-item .stills-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: flex-end;
+            padding: 8px;
+        }
+        .stills-item:hover .stills-overlay {
+            opacity: 1;
+        }
+        .stills-item .stills-number {
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        @media (max-width: 768px) {
+            .stills-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 480px) {
+            .stills-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* 剧集区域 */
+        .episode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            align-items: center;
+        }
+        .episode-tab {
+            padding: 6px 14px;
+            background: transparent;
+            border: none;
+            border-radius: 3px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+        }
+        .episode-tab:hover {
+            background: #ff9800;
+            color: #fff;
+        }
+        .episode-tab.active {
+            background: #ff9800;
+            color: #fff;
+            border: none;
+        }
+        .episode-grid {
+            display: block;
+        }
+        .episode-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+        .episode-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        .episode-card .ep-thumb {
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .episode-card .ep-info {
+            padding: 3px 8px;
+        }
+        .episode-card .ep-title {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 电影单集卡片 */
+        .single-episode {
+            background: var(--bg-hover);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+        .single-episode:hover {
+            background: #c0c0c0;
+            border-color: var(--primary-color);
+        }
+        .single-episode {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .single-episode .play-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        .single-episode .ep-info {
+            text-align: center;
+        }
+        .single-episode .ep-title {
+            font-size: 1.1rem;
+            color: var(--text-white);
+            margin-bottom: 5px;
+        }
+        .single-episode .ep-quality {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+        }
+
+        /* 播放源列表 - 每行10个 */
+        .source-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 10px;
+        }
+        .source-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #e0e0e0;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            padding: 5px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-gray);
+        }
+        .source-item:hover {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: #fff;
+        }
+        .source-item .src-icon {
+            width: 16px;
+            height: 16px;
+            color: var(--primary-color);
+            flex-shrink: 0;
+            background: white;
+            border-radius: 50%;
+            padding: 3px;
+        }
+        .source-item:hover .src-icon {
+            color: var(--primary-color);
+        }
+        .source-item .source-name {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+        .source-item:hover .source-name {
+            color: #fff;
+        }
+        .source-item .source-quality {
+            font-size: 0.65rem;
+            margin-left: 4px;
+        }
+
+        /* 片源下载样式 */
+        .download-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .download-section {
+            display: flex;
+            flex-direction: column;
+        }
+        .download-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #525252;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            background: transparent;
+        }
+        .download-btns {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            padding: 0 25px;
+        }
+        .download-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 6px 0;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            color: #525252;
+            font-size: 0.9rem;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: color 0.3s;
+        }
+        .download-btn:hover {
+            color: #ff9800;
+        }
+        .download-btn .dl-icon {
+            width: 18px;
+            height: 18px;
+            color: #00ff00;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .download-btn .btn-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: inherit;
+        }
+        .download-btn .btn-size {
+            color: #888;
+            font-size: 0.85rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .download-btn .btn-detail {
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        /* 网友评论 */
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .comment-item {
+            padding: 10px;
+            background: #f5f8fb;
+            border-radius: 0;
+        }
+        .comment-user {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .user-name {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+        .comment-time {
+            color: var(--text-light);
+            font-size: 0.8rem;
+        }
+        .comment-text {
+            color: var(--text-white);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        /* 相关推荐 */
+        .recommend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+        }
+        .recommend-item {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .recommend-item:hover {
+            transform: translateY(-5px);
+        }
+        .recommend-item .rec-poster {
+            aspect-ratio: 2/3;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            background: var(--bg-hover);
+            position: relative;
+        }
+        .recommend-item .rec-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .recommend-item:hover .rec-poster {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .rec-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .recommend-item:hover .rec-overlay { opacity: 1; }
+        .rec-play-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(220, 38, 38, 0.85);
+            color: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .rec-play-icon svg {
+            width: 18px;
+            height: 18px;
+            margin-left: 2px;
+        }
+        .recommend-item .rec-title {
+            font-size: 0.85rem;
+            color: var(--text-white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+        .recommend-item .rec-score {
+            font-size: 0.75rem;
+            color: #ff9800;
+        }
+
+        /* 播放器弹窗 - 统一风格 */
+        .player-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .player-modal.show { display: flex; }
+        .player-container {
+            width: 90%;
+            max-width: 1000px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #2a2a2a;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .player-title { font-size: 1rem; color: #fff; }
+        .player-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #444;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        .player-close:hover { background: var(--primary-color); }
+        .player-body {
+            aspect-ratio: 16/9;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.2rem;
+        }
+        .player-source-select {
+            padding: 15px;
+            background: #2a2a2a;
+            border-top: 1px solid var(--border-color);
+        }
+        .source-label { font-size: 0.85rem; color: var(--text-light); margin-bottom: 10px; }
+        .source-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+        .source-btn {
+            padding: 6px 14px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .source-btn:hover, .source-btn.active {
+            background: transparent;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        /* 图片放大弹窗 */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .image-modal.show { display: flex; }
+        .image-modal img {
+            max-width: 90%;
+            max-height: 85vh;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+        .image-modal-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            align-items: center;
+        }
+        .image-modal-controls button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-modal-controls button:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .image-modal-counter {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+        .image-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-modal-close:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* 宣传片区域 */
+        .trailer-section {
+            margin-top: 25px;
+        }
+        .trailer-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .trailer-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1.5px solid var(--border-color);
+            background: var(--bg-hover);
+            color: var(--text-gray);
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .trailer-tab:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        .trailer-tab.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+        .trailer-tab .tab-type-badge {
+            font-size: 0.72rem;
+            background: rgba(255,255,255,0.25);
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+        .trailer-player-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .trailer-player-wrap iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .trailer-poster-placeholder {
+            position: absolute;
+            inset: 0;
+            background: #111;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .trailer-poster-placeholder:hover {
+            background: #1a1a1a;
+        }
+        .trailer-poster-placeholder img.poster-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+        }
+        .trailer-poster-placeholder .play-circle {
+            position: relative;
+            z-index: 1;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(220,38,38,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 24px rgba(220,38,38,0.5);
+            transition: transform 0.2s;
+        }
+        .trailer-poster-placeholder:hover .play-circle {
+            transform: scale(1.1);
+        }
+        .trailer-poster-placeholder .play-label {
+            position: relative;
+            z-index: 1;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+        }
+        .trailer-no-data {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 30px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            background: var(--bg-hover);
+            border-radius: 8px;
+        }
+
+        /* 加载中 */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            gap: 20px;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: var(--text-gray); font-size: 1rem; }
+
+        /* 未找到 */
+        .not-found { text-align: center; padding: 100px 20px; }
+        .not-found h2 { font-size: 1.5rem; margin-bottom: 20px; color: var(--text-gray); }
+        .not-found a { color: var(--primary-color); }
+
+        /* 底部 - 与主页统一风格 */
+        .footer {
+            background: var(--bg-hover);
+            padding: 50px 0 20px;
+            margin-top: 60px;
+        }
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        .footer-logo h2 {
+            font-size: 1.5rem;
+            color: var(--text-white);
+            margin-bottom: 15px;
+        }
+        .footer-logo p {
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        .footer-links h4 {
+            font-size: 1rem;
+            color: var(--text-white);
+            margin-bottom: 15px;
+        }
+        .footer-links ul {
+            list-style: none;
+        }
+        .footer-links ul li {
+            margin-bottom: 10px;
+        }
+        .footer-links ul li a {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .footer-links ul li a:hover {
+            color: var(--primary-color);
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+        .footer-bottom p {
+            margin-bottom: 5px;
+        }
+        .footer-bottom a:hover {
+            color: var(--primary-color);
+        }
+
+        /* 近期更新 - 样式与相关推荐一致 */
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+        }
+        .recent-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .recent-card:hover {
+            transform: translateY(-5px);
+        }
+        .recent-card .rc-poster {
+            aspect-ratio: 2/3;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            background: var(--bg-hover);
+            position: relative;
+        }
+        .recent-card .rc-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .recent-card .rc-title {
+            font-size: 0.85rem;
+            color: var(--text-white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+        .recent-card .rc-meta {
+            font-size: 0.75rem;
+            color: #ff9800;
+        }
+
+        /* 响应式 */
+        @media (max-width: 992px) {
+            .footer-content { grid-template-columns: repeat(2, 1fr); }
+            .search-box { display: none; }
+            .source-grid { grid-template-columns: repeat(8, 1fr); }
+        }
+        @media (max-width: 768px) {
+            .main-nav { display: none; }
+            .detail-container { padding: 70px 15px 80px; max-width: 100%; }
+            .detail-header { flex-direction: column; align-items: center; text-align: center; }
+            .detail-poster-wrap { width: 180px; }
+            .detail-poster { width: 180px; max-height: 250px; }
+            .movie-title { font-size: 1.5rem; }
+            .movie-title .year { font-size: 1.2rem; }
+            .info-item { flex-direction: column; gap: 4px; }
+            .info-label { width: auto; }
+            .rating-box { flex-direction: column; text-align: center; }
+            .play-actions { justify-content: center; flex-wrap: wrap; }
+            .episode-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+            .recommend-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+            .footer-content { grid-template-columns: 1fr; gap: 30px; }
+            .source-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .source-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        /* 移动端底部导航 - 与主页一致 */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            padding: 8px 0;
+            z-index: 1000;
+            border-top: 1px solid var(--border-color);
+            justify-content: space-around;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-bottom-nav { display: flex; }
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-gray);
+            font-size: 0.7rem;
+            padding: 5px 10px;
+        }
+
+        .mobile-nav-item.active,
+        .mobile-nav-item:hover {
+            color: var(--primary-color);
+        }
+
+        .mobile-nav-item svg {
+            flex-shrink: 0;
+        }
+
+        /* 广告样式 */
+        .top-banner-ad {
+            background: #f5f5f5;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .top-banner-ad a { display: block; position: relative; }
+        .top-banner-ad img { max-width: 100%; max-height: 80px; margin: 0 auto; display: block; }
+        .top-banner-ad .banner-content { padding: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .top-banner-ad .banner-text h4 { color: #333; font-size: 1rem; margin-bottom: 4px; }
+        .top-banner-ad .banner-text p { color: #666; font-size: 0.85rem; }
+        .top-banner-ad .close-btn {
+            position: absolute; top: 5px; right: 10px; background: rgba(0,0,0,0.5);
+            color: white; border: none; border-radius: 50%; width: 24px; height: 24px;
+            cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
+        }
+        .top-banner-ad .close-btn:hover { background: rgba(0,0,0,0.7); }
+
+        .bottom-float-ad {
+            position: fixed; bottom: 20px; right: 20px; z-index: 999;
+            max-width: 300px; background: white; border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+            animation: slideInUp 0.5s ease;
+        }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        .bottom-float-ad a { display: block; text-decoration: none; }
+        .bottom-float-ad .float-img { width: 100%; height: 150px; object-fit: cover; }
+        .bottom-float-ad .float-content { padding: 12px; }
+        .bottom-float-ad .float-content h4 { color: #333; font-size: 0.95rem; margin-bottom: 4px; }
+        .bottom-float-ad .float-content p { color: #666; font-size: 0.8rem; }
+        .bottom-float-ad .close-btn {
+            position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.5);
+            color: white; border: none; border-radius: 50%; width: 22px; height: 22px;
+            cursor: pointer; font-size: 12px;
+        }
+        .bottom-float-ad .close-btn:hover { background: rgba(0,0,0,0.7); }
+        .float-ad-position { position: relative; }
+    </style>
+    <script src="js/nav.js?v=3"></script>
+    <script src="js/api.js"></script>
+    <script src="js/api-adapter.js"></script>
+</head>
+<body>
+    <!-- 顶部横幅广告 -->
+    <div id="topBannerAd" class="top-banner-ad" style="display: none;"></div>
+
+    <!-- 主内容 -->
+    <div class="detail-container">
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">正在加载影片信息...</div>
+        </div>
+
+        <div id="detailContent" style="display: none;">
+            <!-- 头部区域 - kpkuang布局 -->
+            <div class="detail-header">
+                <!-- 海报 -->
+                <div class="detail-poster-wrap">
+                    <div class="detail-poster">
+                        <img id="poster" src="" alt="封面">
+                    </div>
+                    <div class="poster-badges">
+                        <span class="update-badge" id="updateBadge" onclick="openPlayer()" style="cursor: pointer;">现在播放</span>
+                        <span class="date-badge" id="updateDate" onclick="downloadMovie()" style="cursor: pointer;">下载</span>
+                    </div>
+                </div>
+
+                <!-- 影片信息 -->
+                <div class="detail-info">
+                    <h1 class="movie-title">
+                        <span id="title">影片名称</span>
+                        <span class="year" id="year">(2024)</span>
+                    </h1>
+                    <p class="movie-subtitle" id="subtitle"></p>
+
+                    <!-- 信息列表 -->
+                    <div class="info-list">
+                        <div class="info-item">
+                            <span class="info-label">主演：</span>
+                            <span class="info-value" id="cast">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">导演：</span>
+                            <span class="info-value" id="director">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">分类：</span>
+                            <span class="info-value tag-list" id="genre"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">地区：</span>
+                            <span class="info-value" id="area">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">语言：</span>
+                            <span class="info-value" id="language">普通话</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">首映：</span>
+                            <span class="info-value" id="pubYear">2005-09-30</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">标签：</span>
+                            <span class="info-value tag-list" id="tags"></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">别名：</span>
+                            <span class="info-value" id="alias">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">片长：</span>
+                            <span class="info-value" id="duration">-</span>
+                        </div>
+                        <div class="info-item rating-item">
+                            <span class="info-label">评分：</span>
+                            <span class="info-value">
+                                <span class="rating-score-inline" id="score">0.0</span>
+                                <span class="rating-label-inline">豆瓣评分</span>
+                                <span class="rating-votes-inline" id="votes">0人评价</span>
+                            </span>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+            <!-- 简介 -->
+            <div class="content-block">
+                <h2 class="block-title">剧情简介</h2>
+                <div class="block-content" id="description">暂无简介</div>
+                
+                <!-- 宣传片区域 -->
+                <div class="trailer-section" id="trailerSection" style="display:none;">
+                    <h3 style="font-size:1rem;color:var(--text-gray);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                        官方宣传片
+                    </h3>
+                    <!-- 宣传片 tabs（多个时显示） -->
+                    <div class="trailer-tabs" id="trailerTabs" style="display:none;"></div>
+                    <!-- 播放区域 -->
+                    <div class="trailer-player-wrap" id="trailerPlayerWrap">
+                        <div class="trailer-poster-placeholder" id="trailerPosterPlaceholder" onclick="playTrailer()">
+                            <img class="poster-bg" id="trailerBgImg" src="" alt="">
+                            <div class="play-circle">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            </div>
+                            <span class="play-label">点击播放宣传片</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 无宣传片提示（已隐藏，按需展示） -->
+                <div id="trailerNoData" style="display:none;">
+                    <div class="trailer-no-data">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                        暂无宣传片资源
+                    </div>
+                </div>
+
+                <!-- 剧照展示 -->
+                <div class="stills-gallery" id="stillsGallery" style="display: none;">
+                    <h3 style="font-size: 1rem; color: var(--text-gray); margin-bottom: 12px;">精彩剧照</h3>
+                    <div class="stills-grid" id="stillsGrid"></div>
+                </div>
+            </div>
+
+            <!-- 剧集列表 -->
+            <div class="content-block" id="episodesSection">
+                <div class="section-header">
+                    <div class="block-icon"></div>
+                    <div class="episode-tabs" id="episodeTabs"></div>
+                </div>
+                <div class="episode-grid" id="episodeGrid"></div>
+            </div>
+
+            <!-- 网友评论 -->
+            <div class="content-block">
+                <h2 class="block-title">网友评论</h2>
+                <div class="comments-list" id="commentsList">
+                    <div class="comment-item">
+                        <div class="comment-user">
+                            <span class="user-name">用户1234</span>
+                            <span class="comment-time">2024-01-15</span>
+                        </div>
+                        <p class="comment-text">这部电影真的很棒，剧情紧凑，演员演技在线！</p>
+                    </div>
+                    <div class="comment-item">
+                        <div class="comment-user">
+                            <span class="user-name">影迷小王</span>
+                            <span class="comment-time">2024-01-14</span>
+                        </div>
+                        <p class="comment-text">值得一看，推荐给朋友们。</p>
+                    </div>
+                    <div class="comment-item">
+                        <div class="comment-user">
+                            <span class="user-name">电影达人</span>
+                            <span class="comment-time">2024-01-13</span>
+                        </div>
+                        <p class="comment-text">导演的拍摄手法很独特，画面感很强。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 相关推荐 -->
+            <div class="content-block">
+                <h2 class="block-title">相关推荐</h2>
+                <div class="recommend-grid" id="recommendGrid"></div>
+            </div>
+
+            <!-- 近期更新 -->
+            <div class="content-block">
+                <h2 class="block-title">近期更新</h2>
+                <div class="recent-grid" id="recentGrid"></div>
+            </div>
+        </div>
+
+        <div id="notFound" class="not-found" style="display: none;">
+            <h2>未找到该影片</h2>
+            <p><a href="index.html">返回首页</a></p>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=恐怖片">恐怖片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">Twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间 | <a href="admin.html" style="color: #888; text-decoration: none; font-size: 0.8rem;">管理后台</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 底部浮动广告 -->
+    <div id="bottomFloatAd" class="bottom-float-ad" style="display: none;">
+        <div class="float-ad-position">
+            <button class="close-btn" onclick="closeFloatAd()">×</button>
+            <div id="floatAdContent"></div>
+        </div>
+    </div>
+
+    <!-- 播放器弹窗 -->
+    <div class="player-modal" id="playerModal">
+        <div class="player-container">
+            <div class="player-header">
+                <span class="player-title" id="playerTitle">正在播放</span>
+                <button class="player-close" onclick="closePlayer()">✕</button>
+            </div>
+            <div class="player-body" id="playerBody">视频播放区域</div>
+            <div class="player-source-select">
+                <div class="source-label">播放源</div>
+                <div class="source-btns">
+                    <button class="source-btn active">源 1</button>
+                    <button class="source-btn">源 2</button>
+                    <button class="source-btn">源 3</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片放大弹窗 -->
+    <div class="image-modal" id="imageModal">
+        <button class="image-modal-close" onclick="closeImageModal()">✕</button>
+        <img id="modalImage" src="" alt="剧照">
+        <div class="image-modal-controls">
+            <button onclick="prevImage()">&#8249;</button>
+            <span class="image-modal-counter" id="imageCounter">1 / 5</span>
+            <button onclick="nextImage()">&#8250;</button>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // 宣传片状态
+        // =============================================
+        let trailerList = [];
+        let currentTrailerIndex = 0;
+        let currentMoviePoster = '';
+
+        // =============================================
+        // 获取 URL 参数
+        // =============================================
+        function getUrlParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get(name)) return params.get(name);
+            const hash = window.location.hash.replace(/^#\??/, '');
+            return new URLSearchParams(hash).get(name);
+        }
+
+        // =============================================
+        // 从 API 加载电影数据
+        // =============================================
+        async function loadMovieDetail(movieId) {
+            try {
+                // 1. 加载主数据（含真实海报）
+                const movie = await MovieAPI.getMovieById(movieId);
+                if (!movie) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('notFound').style.display = 'block';
+                    return;
+                }
+
+                renderDetail(movie);
+
+                // 2. 并行加载宣传片 + 剧照（非阻塞）
+                Promise.all([
+                    MovieAPI.getMovieTrailer(movieId),
+                    MovieAPI.getMovieImages(movieId)
+                ]).then(([trailers, images]) => {
+                    renderTrailer(trailers, movie.poster_url || movie.poster);
+                    if (images && images.length > 0) {
+                        renderStills({ images });
+                    }
+                }).catch(err => {
+                    console.warn('宣传片/剧照加载失败:', err);
+                });
+
+                // 3. 加载相关推荐
+                loadRelatedMovies(movie.category, movieId);
+
+            } catch (err) {
+                console.error('加载电影详情失败:', err);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('notFound').style.display = 'block';
+            }
+        }
+
+        // =============================================
+        // 渲染页面主体
+        // =============================================
+        function renderDetail(movie) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('detailContent').style.display = 'block';
+
+            // ---- 海报（真实 TMDB 图片）----
+            const posterUrl = movie.poster_url || movie.poster || '';
+            const posterEl = document.getElementById('poster');
+            if (posterUrl) {
+                posterEl.src = posterUrl;
+                posterEl.onerror = () => {
+                    posterEl.src = 'https://via.placeholder.com/220x330?text=暂无海报';
+                };
+            } else {
+                posterEl.src = 'https://via.placeholder.com/220x330?text=暂无海报';
+            }
+            currentMoviePoster = posterUrl;
+
+            // ---- 背景图（宽幅，用于宣传片封面底图）----
+            const bgUrl = movie.bg_url || movie.bgUrl || '';
+            document.getElementById('trailerBgImg').src = bgUrl || posterUrl;
+
+            // ---- 标题 ----
+            document.getElementById('title').textContent = movie.title;
+            document.getElementById('year').textContent = `(${movie.year || ''})`;
+            document.getElementById('subtitle').textContent = movie.original_title || movie.originalTitle || '';
+
+            // ---- 信息列表 ----
+            const actors = movie.actors || movie.cast || [];
+            const castArr = Array.isArray(actors)
+                ? actors
+                : String(actors).split(/[,，、\/]/).map(s => s.trim()).filter(Boolean);
+            document.getElementById('cast').innerHTML = castArr.slice(0, 5)
+                .map(c => `<a href="category.html?search=${encodeURIComponent(c)}">${c}</a>`)
+                .join(' / ') || '-';
+
+            document.getElementById('director').textContent = movie.director || '-';
+
+            const genreArr = Array.isArray(movie.genre)
+                ? movie.genre
+                : String(movie.genre || movie.category || '').split(/[,\/]/).map(s => s.trim()).filter(Boolean);
+            document.getElementById('genre').innerHTML = genreArr.map(g => `<span>${g}</span>`).join('');
+
+            document.getElementById('area').textContent = movie.country || movie.area || '-';
+            document.getElementById('language').textContent = movie.language || '-';
+            document.getElementById('pubYear').textContent = (movie.year || '') + '年';
+
+            const tagsArr = Array.isArray(movie.tags)
+                ? movie.tags
+                : (genreArr.length ? genreArr : []);
+            document.getElementById('tags').innerHTML = tagsArr.map(t => `<span>${t}</span>`).join('');
+
+            document.getElementById('alias').textContent = movie.alias || movie.original_title || '-';
+            document.getElementById('duration').textContent = movie.duration || '-';
+
+            // ---- 评分 ----
+            const score = movie.rating || movie.score || 0;
+            document.getElementById('score').textContent = Number(score).toFixed(1);
+            document.getElementById('votes').textContent = (movie.votes || 0).toLocaleString() + '人评价';
+
+            // ---- 简介 ----
+            document.getElementById('description').textContent = movie.description || movie.desc || '暂无简介';
+
+            // ---- 剧集/播放源 ----
+            renderEpisodesSection(movie);
+
+            // ---- SEO 元数据 ----
+            document.title = `${movie.title} (${movie.year}) - 电影空间`;
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaDesc) {
+                metaDesc.content = movie.description
+                    ? movie.description.slice(0, 150)
+                    : `${movie.title} - ${movie.year}年${movie.category}`;
+            }
+
+            document.getElementById('playerTitle').textContent = `正在播放：${movie.title}`;
+        }
+
+        // =============================================
+        // 渲染宣传片区域
+        // =============================================
+        function renderTrailer(trailers, fallbackPoster) {
+            trailerList = trailers || [];
+            const section = document.getElementById('trailerSection');
+            const noData = document.getElementById('trailerNoData');
+            const tabsWrap = document.getElementById('trailerTabs');
+
+            if (trailerList.length === 0) {
+                // 无宣传片：隐藏区域（不显示"暂无"提示，保持简洁）
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+
+            // 有多个宣传片时显示 tabs
+            if (trailerList.length > 1) {
+                tabsWrap.style.display = 'flex';
+                tabsWrap.innerHTML = trailerList.map((t, i) => `
+                    <button class="trailer-tab ${i === 0 ? 'active' : ''}"
+                        onclick="switchTrailer(${i}, this)">
+                        ${t.name || ('宣传片 ' + (i + 1))}
+                        <span class="tab-type-badge">${t.type === 'Teaser' ? '预告' : '正式'}</span>
+                    </button>
+                `).join('');
+            }
+
+            // 设置封面底图
+            const bgEl = document.getElementById('trailerBgImg');
+            bgEl.src = trailerList[0].thumbnailUrl || fallbackPoster || '';
+
+            currentTrailerIndex = 0;
+        }
+
+        // 切换宣传片 tab
+        function switchTrailer(index, btn) {
+            currentTrailerIndex = index;
+            document.querySelectorAll('.trailer-tab').forEach(t => t.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            // 更新封面图
+            const t = trailerList[index];
+            document.getElementById('trailerBgImg').src = t.thumbnailUrl || '';
+
+            // 如果已经在播放，直接切换 iframe
+            const wrap = document.getElementById('trailerPlayerWrap');
+            const existingIframe = wrap.querySelector('iframe');
+            if (existingIframe) {
+                existingIframe.src = t.embedUrl;
+            }
+        }
+
+        // 点击播放宣传片
+        function playTrailer() {
+            const trailer = trailerList[currentTrailerIndex];
+            if (!trailer) return;
+
+            const wrap = document.getElementById('trailerPlayerWrap');
+            // 替换 placeholder 为 iframe
+            wrap.innerHTML = `
+                <iframe
+                    src="${trailer.embedUrl}"
+                    title="${trailer.name || '宣传片'}"
+                    frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>`;
+        }
+
+        // =============================================
+        // 渲染剧集/播放源
+        // =============================================
+        function renderEpisodesSection(movie) {
+            const episodesSection = document.getElementById('episodesSection');
+            const episodeGrid = document.getElementById('episodeGrid');
+            const episodeTabs = document.getElementById('episodeTabs');
+            const episodes = movie.episodes || [];
+
+            if (!episodes.length) {
+                episodesSection.style.display = 'none';
+                return;
+            }
+
+            const isSingleEpisode = typeof episodes[0] === 'string';
+            const tabs = ['在线云播', '片源下载', '普通下载'];
+            episodeTabs.style.display = 'flex';
+            episodeTabs.innerHTML = tabs.map((tab, i) =>
+                `<button class="episode-tab ${i === 0 ? 'active' : ''}" data-tab-name="${tab}">${tab}</button>`
+            ).join('');
+
+            function esc(s) {
+                return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            }
+
+            function renderSources(tabName) {
+                if (tabName === '在线云播') {
+                    const cloudPlay = movie.cloudPlay || {};
+                    const sources = [];
+                    ['4K', '1080P', '720P', '其它'].forEach(key => {
+                        (cloudPlay[key] || []).forEach(l => {
+                            if (l && l.name) sources.push({ name: l.name, url: l.url || '', quality: key });
+                        });
+                    });
+                    if (sources.length === 0) {
+                        sources.push({ name: '超清AB线', url: '', quality: '' });
+                        sources.push({ name: '超清FM线', url: '', quality: '' });
+                    }
+                    let html = '<div class="source-grid">';
+                    sources.forEach(s => {
+                        const click = s.url ? `window.open('${esc(s.url)}','_blank')` : 'openPlayer()';
+                        html += `<div class="source-item" onclick="${click}">
+                            <svg class="src-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span class="source-name">${esc(s.name)}</span>
+                            ${s.quality ? `<span class="source-quality">${esc(s.quality)}</span>` : ''}
+                        </div>`;
+                    });
+                    html += '</div>';
+                    episodeGrid.innerHTML = html;
+                } else if (tabName === '片源下载') {
+                    const links = movie.magnetLinks || {};
+                    let html = '<div class="download-wrapper">';
+                    let hasAny = false;
+                    ['4K', '1080P', '720P'].forEach(key => {
+                        const arr = links[key] || [];
+                        if (!arr.length) return;
+                        hasAny = true;
+                        html += `<div class="download-section"><div class="download-title">${esc(key)}</div><div class="download-btns">`;
+                        arr.forEach(l => {
+                            const name = l.name || l;
+                            const url = l.url || '';
+                            html += `<a href="${esc(url) || '#'}" class="download-btn" ${url ? 'target="_blank"' : ''}>
+                                <span class="btn-name">${esc(name)}</span>
+                            </a>`;
+                        });
+                        html += '</div></div>';
+                    });
+                    if (!hasAny) html += '<div style="padding:20px;color:#888;text-align:center;">暂无磁力资源</div>';
+                    html += '</div>';
+                    episodeGrid.innerHTML = html;
+                } else {
+                    const links = movie.downloadLinks || {};
+                    let html = '<div class="download-wrapper">';
+                    let hasAny = false;
+                    ['4K', '1080P', '720P'].forEach(key => {
+                        const arr = links[key] || [];
+                        if (!arr.length) return;
+                        hasAny = true;
+                        html += `<div class="download-section"><div class="download-title">${esc(key)}</div><div class="download-btns">`;
+                        arr.forEach(l => {
+                            html += `<a href="${esc(l.url || '#')}" class="download-btn" target="_blank">
+                                <span class="btn-name">${esc(l.name || l)}</span>
+                            </a>`;
+                        });
+                        html += '</div></div>';
+                    });
+                    if (!hasAny) html += '<div style="padding:20px;color:#888;text-align:center;">暂无下载资源</div>';
+                    html += '</div>';
+                    episodeGrid.innerHTML = html;
+                }
+            }
+
+            if (isSingleEpisode) {
+                renderSources('在线云播');
+            } else {
+                // 多集：直接渲染集数列表
+                let html = '';
+                episodes.forEach((ep, i) => {
+                    const label = `第${i + 1}集`;
+                    html += `<div class="episode-card" onclick="openPlayer('${esc(ep.title || label)}')">
+                        <div class="ep-thumb">${label}</div>
+                        <div class="ep-info"><div class="ep-title">${esc(ep.duration || '')}</div></div>
+                    </div>`;
+                });
+                episodeGrid.innerHTML = html;
+            }
+
+            episodeTabs.querySelectorAll('.episode-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    episodeTabs.querySelectorAll('.episode-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    if (isSingleEpisode) renderSources(tab.dataset.tabName);
+                });
+            });
+        }
+
+        // =============================================
+        // 加载相关推荐（同类别）
+        // =============================================
+        async function loadRelatedMovies(category, currentId) {
+            if (!category) return;
+            try {
+                // 优先通过 MovieAPI 获取同类别电影（带5分钟内存缓存）
+                const movies = await MovieAPI.getMoviesByCategory(category);
+                const filtered = movies.filter(m => String(m.id) !== String(currentId)).slice(0, 8);
+                renderRecommendGrid(filtered.slice(0, 6));
+                renderRecentGrid(filtered);
+            } catch (e) {
+                console.warn('相关推荐加载失败:', e);
+            }
+        }
+
+        function renderRecommendGrid(movies) {
+            const grid = document.getElementById('recommendGrid');
+            if (!movies.length) { grid.innerHTML = '<div style="color:#aaa;font-size:0.9rem;">暂无推荐</div>'; return; }
+            grid.innerHTML = movies.map(m => `
+                <div class="recommend-item" onclick="location.href='detail.html?id=${m.id}'">
+                    <div class="rec-poster">
+                        <img src="${m.poster_url || 'https://via.placeholder.com/130x195?text=暂无'}"
+                             alt="${m.title}"
+                             onerror="this.src='https://via.placeholder.com/130x195?text=暂无'">
+                        <div class="rec-overlay">
+                            <div class="rec-play-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rec-title">${m.title}</div>
+                    <div class="rec-score">★ ${Number(m.rating || 0).toFixed(1)}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderRecentGrid(movies) {
+            const grid = document.getElementById('recentGrid');
+            if (!movies.length) return;
+            grid.innerHTML = movies.map(m => `
+                <div class="recent-card" onclick="location.href='detail.html?id=${m.id}'">
+                    <div class="rc-poster">
+                        <img src="${m.poster_url || 'https://via.placeholder.com/130x195?text=暂无'}"
+                             alt="${m.title}"
+                             onerror="this.src='https://via.placeholder.com/130x195?text=暂无'">
+                    </div>
+                    <div class="rc-title">${m.title}</div>
+                    <div class="rc-meta">★ ${Number(m.rating || 0).toFixed(1)}</div>
+                </div>
+            `).join('');
+        }
+
+        // =============================================
+        // 剧照
+        // =============================================
+        let currentImageIndex = 0;
+        let currentImages = [];
+
+        function renderStills(movie) {
+            const gallery = document.getElementById('stillsGallery');
+            const grid = document.getElementById('stillsGrid');
+            const images = movie.images || [];
+            if (!images.length) { gallery.style.display = 'none'; return; }
+            currentImages = images;
+            gallery.style.display = 'block';
+            grid.innerHTML = images.map((img, i) => `
+                <div class="stills-item" onclick="openImageModal(${i})">
+                    <img src="${img}" alt="剧照${i + 1}" loading="lazy">
+                    <div class="stills-overlay"><span class="stills-number">剧照 ${i + 1}</span></div>
+                </div>
+            `).join('');
+        }
+
+        function openImageModal(index) {
+            currentImageIndex = index;
+            const modal = document.getElementById('imageModal');
+            document.getElementById('modalImage').src = currentImages[index];
+            document.getElementById('imageCounter').textContent = `${index + 1} / ${currentImages.length}`;
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        function prevImage() {
+            currentImageIndex = (currentImageIndex - 1 + currentImages.length) % currentImages.length;
+            document.getElementById('modalImage').src = currentImages[currentImageIndex];
+            document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${currentImages.length}`;
+        }
+        function nextImage() {
+            currentImageIndex = (currentImageIndex + 1) % currentImages.length;
+            document.getElementById('modalImage').src = currentImages[currentImageIndex];
+            document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${currentImages.length}`;
+        }
+
+        // =============================================
+        // 播放器
+        // =============================================
+        function openPlayer(episode) {
+            const modal = document.getElementById('playerModal');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('playerBody').textContent = episode ? `正在播放: ${episode}` : '正在播放...';
+        }
+        function closePlayer() {
+            document.getElementById('playerModal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // =============================================
+        // 搜索
+        // =============================================
+        function performSearch() {
+            const keyword = document.getElementById('searchInput')?.value.trim();
+            if (keyword) window.location.href = `category.html?search=${encodeURIComponent(keyword)}`;
+        }
+
+        // =============================================
+        // 下载 / 广告关闭
+        // =============================================
+        function downloadMovie() {
+            // 滚动到剧集区域的"片源下载"Tab
+            const episodesSection = document.getElementById('episodesSection');
+            if (episodesSection) {
+                episodesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // 自动切换到"片源下载"tab
+                setTimeout(() => {
+                    const tabs = episodesSection.querySelectorAll('.episode-tab');
+                    tabs.forEach(t => {
+                        if (t.dataset.tabName === '片源下载') {
+                            t.click();
+                        }
+                    });
+                }, 400);
+            }
+        }
+
+        function closeFloatAd() {
+            const ad = document.getElementById('bottomFloatAd');
+            if (ad) ad.style.display = 'none';
+        }
+
+        // =============================================
+        // 初始化
+        // =============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const movieId = parseInt(getUrlParam('id')) || 1;
+            loadMovieDetail(movieId);
+
+            document.getElementById('searchInput')?.addEventListener('keypress', e => {
+                if (e.key === 'Enter') performSearch();
+            });
+            document.getElementById('searchBtn')?.addEventListener('click', performSearch);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    closePlayer();
+                    closeImageModal();
+                }
+            });
+
+            document.getElementById('imageModal').addEventListener('click', function(e) {
+                if (e.target === this) closeImageModal();
+            });
+        });
+    </script>
+</body>
+</html>

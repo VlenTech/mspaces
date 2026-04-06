@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最新50部 - 电影空间</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=2">
+    <style>
+    /* 首页特有样式 - 从 styles.css 共享 */
+    
+    /* 为固定导航栏留出空间 */
+    .main-content {
+        padding-top: 80px;
+    }
+
+    /* 广告卡片轮播样式 - 覆盖banner.js默认样式 */
+    .ad-carousel-container {
+        margin-top: 0px !important;
+    }
+
+    .bottom-float-ad {
+        position: fixed; bottom: 20px; right: 20px; z-index: 999;
+        max-width: 300px; background: white; border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+        animation: slideInUp 0.5s ease;
+    }
+    @keyframes slideInUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+    .bottom-float-ad a { display: block; text-decoration: none; }
+    .bottom-float-ad .float-img { width: 100%; height: 150px; object-fit: cover; }
+    .bottom-float-ad .float-content { padding: 12px; }
+    .bottom-float-ad .float-content h4 { color: #333; font-size: 0.95rem; margin-bottom: 4px; }
+    .bottom-float-ad .float-content p { color: #666; font-size: 0.8rem; }
+    .bottom-float-ad .close-btn {
+        position: absolute; top: 5px; right: 5px; background: rgba(0,0,0,0.5);
+        color: white; border: none; border-radius: 50%; width: 22px; height: 22px;
+        cursor: pointer; font-size: 12px;
+    }
+    .bottom-float-ad .close-btn:hover { background: rgba(0,0,0,0.7); }
+    .float-ad-position { position: relative; }
+
+    /* 内容卡片容器 */
+    .content-card {
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 0 20px 10px;
+        margin-bottom: 10px;
+    }
+
+    /* 面包屑与分页行 */
+    .breadcrumb-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 5px;
+    }
+
+    /* 标签区 - 直接显示 */
+    .tags-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        margin-left: 30px;
+        flex-wrap: wrap;
+    }
+
+    .tags-wrapper .tag-item {
+        padding: 3px 14px;
+        background: #eaeaea;
+        border-radius: 5px;
+        font-size: 0.85rem;
+        color: #525252;
+        transition: all 0.3s;
+        white-space: nowrap;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .tags-wrapper .tag-item:hover {
+        background: var(--primary-color);
+        color: #ffffff;
+    }
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: var(--text-gray);
+    }
+    .breadcrumb a { color: var(--primary-color); }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb .separator { color: #666; }
+    .breadcrumb-current { font-weight: 600; }
+
+    /* 水平线分隔 */
+    .page-divider {
+        margin-top: -25px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    /* 电影网格 - 5列 */
+    .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .movie-card {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--bg-card);
+        cursor: pointer;
+        transition: var(--transition);
+        animation: fadeIn 0.5s ease forwards;
+    }
+    .movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .card-image {
+        width: 100%;
+        aspect-ratio: 2/3;
+        background: linear-gradient(135deg, #333333 0%, #1f1f1f 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .card-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.4);
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+    .movie-card:hover .card-overlay { opacity: 1; }
+    .play-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(220, 38, 38, 0.85);
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .play-icon svg { width: 24px; height: 24px; margin-left: 3px; }
+    .card-quality {
+        position: absolute;
+        top: 10px; left: 10px;
+        background: rgba(0, 0, 0, 0.7);
+        color: #ffffff;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .card-score {
+        position: absolute;
+        top: 10px; right: 10px;
+        background: var(--primary-color);
+        color: #ffffff;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .card-info { padding: 12px; }
+    .card-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .card-meta {
+        font-size: 0.75rem;
+        color: var(--text-gray);
+        margin-bottom: 3px;
+    }
+    .card-director, .card-actors {
+        font-size: 0.7rem;
+        color: var(--text-gray);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* 分页 */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin: 30px 0;
+    }
+    .pagination-bottom {
+        justify-content: flex-end;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+    .page-divider-bottom {
+        margin-top: 15px;
+        margin-bottom: 10px;
+        border-bottom: 2px solid var(--border-color);
+    }
+    .page-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        min-width: 32px;
+        padding: 0 12px;
+        background: #e0e0e0;
+        color: #525252;
+        border-radius: 3px;
+        transition: var(--transition);
+        font-size: 0.85rem;
+        vertical-align: middle;
+        box-sizing: border-box;
+    }
+    .page-btn:hover:not(.disabled) {
+        background: var(--primary-color);
+        color: #ffffff;
+    }
+    .page-btn:disabled:not(.active) { opacity: 0.5; pointer-events: none; background: #888; color: #ccc; border-color: #888; }
+    .page-btn.active {
+        background: var(--primary-color);
+        color: #ffffff;
+        font-weight: 600;
+        cursor: default;
+    }
+    .page-info { color: #525252; padding: 0 10px; font-size: 0.85rem; }
+
+    /* 弹窗 */
+    .modal {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal.show { display: flex; }
+    .modal-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.85);
+    }
+    .modal-content {
+        position: relative;
+        max-width: 900px;
+        width: 90%;
+        max-height: 90vh;
+        background: var(--bg-card);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+    .modal-close {
+        position: absolute;
+        top: 15px; right: 15px;
+        width: 36px;
+        height: 36px;
+        background: rgba(0,0,0,0.5);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        z-index: 10;
+        transition: var(--transition);
+    }
+    .modal-close:hover {
+        background: var(--primary-color);
+        color: #ffffff;
+    }
+    .modal-body {
+        padding: 20px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    .movie-detail {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+    }
+    .detail-poster { position: sticky; top: 0; }
+    .detail-poster img { width: 100%; border-radius: var(--radius); }
+    .detail-info h2 { font-size: 1.8rem; margin-bottom: 8px; }
+    .detail-info .subtitle { color: var(--text-gray); margin-bottom: 20px; }
+    .movie-stats {
+        display: flex;
+        gap: 30px;
+        margin-bottom: 25px;
+        padding: 15px;
+        background: #f0f0f0;
+        border-radius: var(--radius);
+    }
+    .stat { text-align: center; }
+    .stat-value {
+        display: block;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-gray); }
+    .movie-description, .movie-info-list { margin-bottom: 20px; }
+    .movie-description h3, .movie-info-list h3 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+        color: var(--text-white);
+    }
+    .movie-description p { color: var(--text-light); line-height: 1.8; }
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .info-item { font-size: 0.9rem; color: var(--text-gray); }
+    .info-item span { color: var(--text-light); }
+    .movie-actions { display: flex; gap: 15px; margin-top: 25px; }
+    .btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border-radius: var(--radius);
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: var(--transition);
+    }
+    .btn-primary { background: var(--primary-color); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #FFD700; color: #333333; }
+    .btn-secondary:hover { background: #FFC107; }
+
+    /* 页脚 */
+    .footer {
+        background: #d4d4d4;
+        padding: 50px 0 20px;
+        margin-top: 60px;
+    }
+    .footer-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 30px;
+    }
+    .footer-logo h2 { font-size: 1.5rem; margin-bottom: 15px; color: #525252; }
+    .footer-logo p { color: #525252; font-size: 0.85rem; line-height: 1.8; }
+    .footer-links h4 { font-size: 1rem; margin-bottom: 15px; color: #1f1f1f; }
+    .footer-links ul li { margin-bottom: 10px; }
+    .footer-links ul li a { color: #525252; font-size: 0.9rem; transition: var(--transition); }
+    .footer-links ul li a:hover { color: #dc2626; }
+    .footer-bottom {
+        text-align: center;
+        padding-top: 20px;
+        border-top: 1px solid #b0b0b0;
+        color: #525252;
+        font-size: 0.85rem;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 响应式 */
+    @media (max-width: 992px) {
+        .main-nav { display: none; }
+        .search-box { display: none; }
+        .mobile-bottom-nav { display: flex; }
+        .main-content { padding-top: 20px; padding-bottom: 80px; }
+        .movie-grid { grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .footer-content { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+        .movie-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .footer-content { grid-template-columns: 1fr; gap: 30px; }
+        .movie-detail { grid-template-columns: 1fr; }
+        .detail-poster { position: static; margin-bottom: 20px; }
+    }
+    @media (max-width: 480px) {
+        .movie-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .card-title { font-size: 0.75rem; }
+        .card-meta, .card-director, .card-actors { font-size: 0.65rem; }
+    }
+    </style>
+    <script src="banner.js"></script>
+    <script src="js/nav.js?v=9"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/api-adapter.js"></script>
+</head>
+<body>
+    <!-- 主内容 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 内容卡片 -->
+            <div class="content-card">
+            <!-- 面包屑与分页 -->
+            <div class="breadcrumb-row">
+                <div class="breadcrumb">
+                    <a href="index.html">首页</a>
+                    <span class="separator">></span>
+                    <span class="breadcrumb-current">最新50部</span>
+                </div>
+                <!-- 标签区 -->
+                <div class="tags-wrapper" id="tagsWrapper">
+                    <button class="tag-item" data-type="悬疑片">惊悚</button>
+                    <button class="tag-item" data-type="犯罪片">犯罪</button>
+                    <button class="tag-item" data-type="动作片">动作</button>
+                    <button class="tag-item" data-type="剧情片">剧情</button>
+                    <button class="tag-item" data-type="喜剧片">喜剧</button>
+                    <button class="tag-item" data-type="科幻片">科幻</button>
+                    <button class="tag-item" data-type="爱情片">爱情</button>
+                    <button class="tag-item" data-type="恐怖片">恐怖</button>
+                    <button class="tag-item" data-type="战争片">战争</button>
+                    <button class="tag-item" data-type="奇幻片">奇幻</button>
+                    <button class="tag-item" data-type="动画片">动画</button>
+                    <button class="tag-item" data-type="悬疑片">悬疑</button>
+                </div>
+                <!-- 分页 -->
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <!-- 水平线 -->
+            <div class="page-divider"></div>
+
+            <!-- 电影网格 -->
+            <div class="movie-grid" id="movieGrid"></div>
+
+            <!-- 底部分页 -->
+            <div class="page-divider-bottom"></div>
+            <div class="pagination pagination-bottom" id="paginationBottom"></div>
+            </div><!-- /content-card -->
+        </div>
+    </main>
+
+    <!-- 电影详情弹窗 -->
+    <div class="modal" id="movieModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6 6 18"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
+            </button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h2>电影空间</h2>
+                    <p>声明：本网站所有影视资源仅用于测试和学习交流</p>
+                    <p>一切版权归原创者所有。</p>
+                </div>
+                <div class="footer-links">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="about.html">关于我们</a></li>
+                        <li><a href="contact.html">联系我们</a></li>
+                        <li><a href="copyright.html">版权声明</a></li>
+                        <li><a href="help.html">帮助中心</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>电影分类</h4>
+                    <ul>
+                        <li><a href="category.html?type=喜剧片">喜剧片</a></li>
+                        <li><a href="category.html?type=动作片">动作片</a></li>
+                        <li><a href="category.html?type=科幻片">科幻片</a></li>
+                        <li><a href="category.html?type=动画片">动画片</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>关注我们</h4>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>站长邮箱：contact@mspaces.top / contact@wlentech.com</p>
+                <p>Copyright © 2024-2026 电影空间</p>
+            </div>
+        </div>
+
+    <!-- 底部浮动广告 -->
+    <div id="bottomFloatAd" class="bottom-float-ad" style="display: none;">
+        <div class="float-ad-position">
+            <button class="close-btn" onclick="closeFloatAd()">×</button>
+            <div id="floatAdContent"></div>
+        </div>
+    </div>
+
+    </footer>
+
+    <script>
+    // 50部电影数据
+    const allMovies = [
+        { id: 1, title: "流浪地球", originalTitle: "The Wandering Earth", year: 2024, country: "中国大陆", genre: ["科幻", "冒险"], language: "普通话", rating: 9.2, poster: "https://picsum.photos/seed/movie1/400/600", category: "科幻片", director: "郭帆", actors: ["吴京", "屈楚萧", "赵今麦"], description: "太阳即将毁灭，人类在地球表面建造出巨大的推进器，寻找新家园。" },
+        { id: 2, title: "热辣滚烫", originalTitle: "YOLO", year: 2024, country: "中国大陆", genre: ["喜剧", "剧情"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/movie2/400/600", category: "喜剧片", director: "贾玲", actors: ["贾玲", "雷佳音", "张海宇"], description: "乐莹决定减肥，经历了一年四季的艰辛。" },
+        { id: 3, title: "满江红", originalTitle: "Full River Red", year: 2024, country: "中国大陆", genre: ["喜剧", "悬疑"], language: "普通话", rating: 8.3, poster: "https://picsum.photos/seed/movie3/400/600", category: "悬疑片", director: "张艺谋", actors: ["沈腾", "易烊千玺", "张译"], description: "张艺谋执导的古装悬疑喜剧。" },
+        { id: 4, title: "第二十条", originalTitle: "Article 20", year: 2024, country: "中国大陆", genre: ["剧情", "喜剧"], language: "普通话", rating: 8.7, poster: "https://picsum.photos/seed/movie4/400/600", category: "剧情片", director: "张艺谋", actors: ["雷佳音", "马丽", "赵丽颖"], description: "雷佳音、马丽主演的法律题材喜剧。" },
+        { id: 5, title: "飞驰人生2", originalTitle: "Pegasus 2", year: 2024, country: "中国大陆", genre: ["喜剧", "赛车"], language: "普通话", rating: 8.6, poster: "https://picsum.photos/seed/movie5/400/600", category: "喜剧片", director: "韩寒", actors: ["沈腾", "尹正", "张本煜"], description: "沈腾、尹正主演的运动喜剧片。" },
+        { id: 6, title: "熊出没·逆转时空", originalTitle: "Boonie Bears", year: 2024, country: "中国大陆", genre: ["动画", "喜剧"], language: "普通话", rating: 8.4, poster: "https://picsum.photos/seed/movie6/400/600", category: "动画片", director: "林汇达", actors: ["张伟", "谭笑"], description: "光头强为证明自己不是失败者，意外开启时空穿越。" },
+        { id: 7, title: "年会不能停", originalTitle: "The Dumpling Queen", year: 2024, country: "中国大陆", genre: ["喜剧"], language: "普通话", rating: 8.8, poster: "https://picsum.photos/seed/movie7/400/600", category: "喜剧片", director: "董润年", actors: ["大鹏", "白客", "庄达菲"], description: "大鹏、白客主演的打工人喜剧。" },
+        { id: 8, title: "八角笼中", originalTitle: "Octagonal Cage", year: 2023, country: "中国大陆", genre: ["剧情", "动作"], language: "普通话", rating: 8.7, poster: "https://picsum.photos/seed/movie8/400/600", category: "剧情片", director: "王宝强", actors: ["王宝强", "陈永胜", "史彭元"], description: "王宝强执导并主演的格斗电影。" },
+        { id: 9, title: "孤注一掷", originalTitle: "No More Bets", year: 2023, country: "中国大陆", genre: ["剧情", "犯罪"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/movie9/400/600", category: "犯罪片", director: "申奥", actors: ["张艺兴", "金晨", "咏梅"], description: "张艺兴、金晨主演的反诈题材电影。" },
+        { id: 10, title: "消失的她", originalTitle: "Lost in the Stars", year: 2023, country: "中国大陆", genre: ["悬疑", "犯罪"], language: "普通话", rating: 8.6, poster: "https://picsum.photos/seed/movie10/400/600", category: "悬疑片", director: "陈思诚", actors: ["朱一龙", "倪妮", "文咏珊"], description: "朱一龙、倪妮主演的悬疑犯罪片。" },
+        { id: 11, title: "长安三万里", originalTitle: "Chang'an", year: 2023, country: "中国大陆", genre: ["动画", "历史"], language: "普通话", rating: 9.1, poster: "https://picsum.photos/seed/movie11/400/600", category: "动画片", director: "谢君伟", actors: ["动画电影", "李白", "高适"], description: "追光动画出品的唐诗题材动画电影。" },
+        { id: 12, title: "封神第一部", originalTitle: "Creation of the Gods I", year: 2023, country: "中国大陆", genre: ["奇幻", "战争"], language: "普通话", rating: 8.4, poster: "https://picsum.photos/seed/movie12/400/600", category: "奇幻片", director: "乌尔善", actors: ["费翔", "李雪健", "黄渤"], description: "乌尔善执导的神话史诗电影。" },
+        { id: 13, title: "繁花", originalTitle: "Blossom", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话/沪语", rating: 9.2, poster: "https://picsum.photos/seed/movie13/400/600", category: "国剧", director: "王家卫", actors: ["胡歌", "马伊琍", "唐嫣"], description: "王家卫执导的首部电视剧，胡歌主演。" },
+        { id: 14, title: "狂飙", originalTitle: "The Knockout", year: 2023, country: "中国大陆", genre: ["剧情", "犯罪"], language: "普通话", rating: 9.1, poster: "https://picsum.photos/seed/movie14/400/600", category: "国剧", director: "徐纪周", actors: ["张译", "张颂文", "李一桐"], description: "张译、张颂文主演的现象级扫黑剧。" },
+        { id: 15, title: "漫长的季节", originalTitle: "The Long Season", year: 2023, country: "中国大陆", genre: ["剧情", "悬疑"], language: "普通话", rating: 9.3, poster: "https://picsum.photos/seed/movie15/400/600", category: "国剧", director: "辛爽", actors: ["范伟", "秦昊", "陈明昊"], description: "范伟、秦昊主演的年代悬疑剧。" },
+        { id: 16, title: "庆余年", originalTitle: "Joy of Life", year: 2019, country: "中国大陆", genre: ["古装", "剧情"], language: "普通话", rating: 9.0, poster: "https://picsum.photos/seed/movie16/400/600", category: "国剧", director: "孙浩", actors: ["张若昀", "李沁", "陈道明"], description: "张若昀、李沁主演的古装权谋剧。" },
+        { id: 17, title: "琅琊榜", originalTitle: "Nirvana in Fire", year: 2015, country: "中国大陆", genre: ["古装", "权谋"], language: "普通话", rating: 9.3, poster: "https://picsum.photos/seed/movie17/400/600", category: "国剧", director: "孔笙", actors: ["胡歌", "刘涛", "王凯"], description: "胡歌、刘涛主演的古装权谋剧。" },
+        { id: 18, title: "斗罗大陆", originalTitle: "Soul Land", year: 2021, country: "中国大陆", genre: ["动画", "奇幻"], language: "普通话", rating: 8.9, poster: "https://picsum.photos/seed/movie18/400/600", category: "动画片", director: "沈乐平", actors: ["动画电影", "唐三", "小舞"], description: "改编自唐家三少同名小说。" },
+        { id: 19, title: "灵笼", originalTitle: "Ling Cage", year: 2019, country: "中国大陆", genre: ["动画", "科幻"], language: "普通话", rating: 8.8, poster: "https://picsum.photos/seed/movie19/400/600", category: "动画片", director: "董协", actors: ["动画电影", "马克", "冉冰"], description: "原创科幻末日题材动画。" },
+        { id: 20, title: "繁花", originalTitle: "Blossom", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话/沪语", rating: 9.2, poster: "https://picsum.photos/seed/movie20/400/600", category: "国剧", director: "王家卫", actors: ["胡歌", "马伊琍", "唐嫣"], description: "王家卫执导的首部电视剧。" },
+        { id: 21, title: "追风者", originalTitle: "The Trackers", year: 2024, country: "中国大陆", genre: ["剧情", "谍战"], language: "普通话", rating: 8.7, poster: "https://picsum.photos/seed/movie21/400/600", category: "国剧", director: "姚晓峰", actors: ["王一博", "李沁", "王阳"], description: "王一博、李沁主演的谍战剧。" },
+        { id: 22, title: "南来北往", originalTitle: "North South", year: 2024, country: "中国大陆", genre: ["剧情", "喜剧"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/movie22/400/600", category: "国剧", director: "郑晓龙", actors: ["白敬亭", "金晨", "丁勇岱"], description: "白敬亭、金晨主演的年代剧。" },
+        { id: 23, title: "玫瑰的故事", originalTitle: "Rose Story", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话", rating: 8.6, poster: "https://picsum.photos/seed/movie23/400/600", category: "国剧", director: "汪俊", actors: ["刘亦菲", "佟大为", "林更新"], description: "刘亦菲主演的情感剧。" },
+        { id: 24, title: "墨雨云间", originalTitle: "The Legend of My Bride", year: 2024, country: "中国大陆", genre: ["古装", "爱情"], language: "普通话", rating: 8.4, poster: "https://picsum.photos/seed/movie24/400/600", category: "国剧", director: "王听浪潮", actors: ["吴谨言", "陈鑫海", "梁永棋"], description: "吴谨言主演的古装复仇剧。" },
+        { id: 25, title: "与凤行", originalTitle: "The Legend of Song", year: 2024, country: "中国大陆", genre: ["古装", "奇幻"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/movie25/400/600", category: "国剧", director: "邓科", actors: ["赵丽颖", "林更新"], description: "赵丽颖、林更新主演的古装神话剧。" },
+        { id: 26, title: "我的阿勒泰", originalTitle: "My Altay", year: 2024, country: "中国大陆", genre: ["剧情", "治愈"], language: "普通话", rating: 8.9, poster: "https://picsum.photos/seed/movie26/400/600", category: "国剧", director: "滕丛丛", actors: ["马伊琍", "周依然", "于适"], description: "马伊琍主演的治愈系剧集。" },
+        { id: 27, title: "承欢记", originalTitle: "The Story of Ming", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话", rating: 8.3, poster: "https://picsum.photos/seed/movie27/400/600", category: "国剧", director: "田宇", actors: ["杨紫", "许龄月", "许魏洲"], description: "杨紫主演的家庭情感剧。" },
+        { id: 28, title: "城中之城", originalTitle: "City in City", year: 2024, country: "中国大陆", genre: ["剧情", "商战"], language: "普通话", rating: 8.4, poster: "https://picsum.photos/seed/movie28/400/600", category: "国剧", director: "滕华涛", actors: ["白宇帆", "于和伟", "夏梦"], description: "于和伟主演的金融商战剧。" },
+        { id: 29, title: "手术直播间", originalTitle: "Operating Room", year: 2024, country: "中国大陆", genre: ["剧情", "医疗"], language: "普通话", rating: 8.2, poster: "https://picsum.photos/seed/movie29/400/600", category: "国剧", director: "刘家成", actors: ["张彬彬", "代旭", "刘敏涛"], description: "张彬彬主演的医疗剧。" },
+        { id: 30, title: "家族荣耀之继承者", originalTitle: "Family Honor", year: 2024, country: "中国大陆", genre: ["剧情", "商战"], language: "普通话", rating: 8.1, poster: "https://picsum.photos/seed/movie30/400/600", category: "国剧", director: "徐惠敏", actors: ["佘诗曼", "林峯", "罗子溢"], description: "佘诗曼主演的商战剧。" },
+        { id: 31, title: "哈尔滨一九四四", originalTitle: "Harbin 1944", year: 2024, country: "中国大陆", genre: ["剧情", "谍战"], language: "普通话", rating: 8.3, poster: "https://picsum.photos/seed/movie31/400/600", category: "国剧", director: "张黎", actors: ["杨幂", "秦昊", "张子贤"], description: "杨幂、秦昊主演的谍战剧。" },
+        { id: 32, title: "乘风踏浪", originalTitle: "Riding the Wave", year: 2024, country: "中国大陆", genre: ["剧情", "喜剧"], language: "普通话", rating: 8.0, poster: "https://picsum.photos/seed/movie32/400/600", category: "国剧", director: "方旭", actors: ["乔杉", "杨子姗", "刘佳"], description: "乔杉主演的年代创业剧。" },
+        { id: 33, title: "另一种蓝", originalTitle: "Another Blue", year: 2024, country: "中国大陆", genre: ["剧情", "治愈"], language: "普通话", rating: 8.1, poster: "https://picsum.photos/seed/movie33/400/600", category: "国剧", director: "李昂", actors: ["宋茜", "周渝民", "刘敏涛"], description: "宋茜主演的非遗文化剧。" },
+        { id: 34, title: "请和这样的我恋爱吧", originalTitle: "Please Love Me", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话", rating: 7.9, poster: "https://picsum.photos/seed/movie34/400/600", category: "国剧", director: "胡霁", actors: ["胡一天", "梁洁", "代云帆"], description: "胡一天、梁洁主演的爱情剧。" },
+        { id: 35, title: "天行健", originalTitle: "Walking the Heavens", year: 2024, country: "中国大陆", genre: ["剧情", "历史"], language: "普通话", rating: 8.6, poster: "https://picsum.photos/seed/movie35/400/600", category: "国剧", director: "孟远", actors: ["秦俊杰", "刘宇宁", "黄梦莹"], description: "秦俊杰主演的历史传奇剧。" },
+        { id: 36, title: "破镜重圆", originalTitle: "Rebuilding Love", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话", rating: 7.8, poster: "https://picsum.photos/seed/movie36/400/600", category: "国剧", director: "陈铭章", actors: ["陈都灵", "程潇", "王子异"], description: "陈都灵主演的爱情剧。" },
+        { id: 37, title: "不可告人", originalTitle: "Untouchable", year: 2024, country: "中国大陆", genre: ["剧情", "悬疑"], language: "普通话", rating: 8.4, poster: "https://picsum.photos/seed/movie37/400/600", category: "国剧", director: "刘俊杰", actors: ["欧豪", "李一桐", "杨玏"], description: "欧豪、李一桐主演的悬疑剧。" },
+        { id: 38, title: "末代厨娘", originalTitle: "Last Imperial Cook", year: 2024, country: "中国大陆", genre: ["剧情", "历史"], language: "普通话", rating: 7.9, poster: "https://picsum.photos/seed/movie38/400/600", category: "国剧", director: "郑伟文", actors: ["海陆", "纪凌尘", "胡杏儿"], description: "海陆主演的历史剧。" },
+        { id: 39, title: "老家伙", originalTitle: "Old Friends", year: 2024, country: "中国大陆", genre: ["剧情", "喜剧"], language: "普通话", rating: 8.2, poster: "https://picsum.photos/seed/movie39/400/600", category: "国剧", director: "温情", actors: ["张国立", "王刚", "张铁林"], description: "张国立、王刚主演的老年喜剧。" },
+        { id: 40, title: "时光正好", originalTitle: "Just in Time", year: 2024, country: "中国大陆", genre: ["剧情", "家庭"], language: "普通话", rating: 8.3, poster: "https://picsum.photos/seed/movie40/400/600", category: "国剧", director: "徐惠敏", actors: ["秦海璐", "左小青", "保剑锋"], description: "秦海璐主演的家庭剧。" },
+        { id: 41, title: "星星的故乡", originalTitle: "Home of Stars", year: 2024, country: "中国大陆", genre: ["剧情", "励志"], language: "普通话", rating: 8.1, poster: "https://picsum.photos/seed/movie41/400/600", category: "国剧", director: "刘思艺", actors: ["潘粤明", "王鸥", "孙坚"], description: "潘粤明主演的励志剧。" },
+        { id: 42, title: "生活在别处的我", originalTitle: "Life Elsewhere", year: 2024, country: "中国大陆", genre: ["剧情", "爱情"], language: "普通话", rating: 7.8, poster: "https://picsum.photos/seed/movie42/400/600", category: "国剧", director: "刘俊杰", actors: ["钟楚曦", "刘学义", "林雨申"], description: "钟楚曦主演的双时空剧。" },
+        { id: 43, title: "疯狂的麦咭8", originalTitle: "Crazy Magi 8", year: 2024, country: "中国大陆", genre: ["动画", "亲子"], language: "普通话", rating: 8.0, poster: "https://picsum.photos/seed/movie43/400/600", category: "动画片", director: "动画", actors: ["动画", "麦咭", "博士"], description: "亲子动画第八季。" },
+        { id: 44, title: "完美世界", originalTitle: "Perfect World", year: 2023, country: "中国大陆", genre: ["动画", "奇幻"], language: "普通话", rating: 8.8, poster: "https://picsum.photos/seed/movie44/400/600", category: "动画片", director: "动画", actors: ["动画", "石昊", "清漪"], description: "改编自辰东同名小说。" },
+        { id: 45, title: "全职高手", originalTitle: "The King's Avatar", year: 2023, country: "中国大陆", genre: ["动画", "电竞"], language: "普通话", rating: 8.9, poster: "https://picsum.photos/seed/movie45/400/600", category: "动画片", director: "动画", actors: ["动画", "叶修", "苏沐橙"], description: "电竞题材动画。" },
+        { id: 46, title: "斗破苍穹", originalTitle: "Battle Through the Heavens", year: 2023, country: "中国大陆", genre: ["动画", "奇幻"], language: "普通话", rating: 8.7, poster: "https://picsum.photos/seed/movie46/400/600", category: "动画片", director: "动画", actors: ["动画", "萧炎", "萧薰儿"], description: "改编自天蚕土豆同名小说。" },
+        { id: 47, title: "不良人", originalTitle: "The Legend of Luoxiaohei", year: 2023, country: "中国大陆", genre: ["动画", "武侠"], language: "普通话", rating: 8.8, poster: "https://picsum.photos/seed/movie47/400/600", category: "动画片", director: "动画", actors: ["动画", "李星云", "姬如雪"], description: "若森数字武侠动画。" },
+        { id: 48, title: "吞噬星空", originalTitle: "Swallowed Star", year: 2023, country: "中国大陆", genre: ["动画", "科幻"], language: "普通话", rating: 8.6, poster: "https://picsum.photos/seed/movie48/400/600", category: "动画片", director: "动画", actors: ["动画", "罗峰", "雷神"], description: "改编自我吃西红柿同名小说。" },
+        { id: 49, title: "凡人修仙传", originalTitle: "A Record of a Mortal's Journey", year: 2023, country: "中国大陆", genre: ["动画", "奇幻"], language: "普通话", rating: 8.7, poster: "https://picsum.photos/seed/movie49/400/600", category: "动画片", director: "动画", actors: ["动画", "韩立", "南宫婉"], description: "改编自忘语同名小说。" },
+        { id: 50, title: "一念永恒", originalTitle: "A Will Eternal", year: 2023, country: "中国大陆", genre: ["动画", "奇幻"], language: "普通话", rating: 8.5, poster: "https://picsum.photos/seed/movie50/400/600", category: "动画片", director: "动画", actors: ["动画", "白小纯", "侯小妹"], description: "改编自耳根同名小说。" }
+    ];
+
+    const movieGrid = document.getElementById('movieGrid');
+    const pagination = document.getElementById('pagination');
+    const paginationBottom = document.getElementById('paginationBottom');
+    const modal = document.getElementById('movieModal');
+    const modalBody = document.getElementById('modalBody');
+    const modalClose = document.getElementById('modalClose');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+
+    let currentPage = 1;
+    const itemsPerPage = 30;
+
+    function renderMovies(movies, page = 1) {
+        const startIndex = (page - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const pageMovies = movies.slice(startIndex, endIndex);
+        
+        movieGrid.innerHTML = pageMovies.map((movie, index) => `
+            <div class="movie-card" data-id="${movie.id}" style="animation-delay: ${index * 0.05}s">
+                <div class="card-image">
+                    <img src="${movie.poster}" alt="${movie.title}" loading="lazy">
+                    <div class="card-overlay">
+                        <div class="play-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="card-quality">${movie.quality || 'HD'}</span>
+                    <span class="card-score">评分 ${movie.rating}</span>
+                </div>
+                <div class="card-info">
+                    <h3 class="card-title">${movie.title}</h3>
+                    <div class="card-meta">${movie.year} · ${movie.genre.slice(0, 2).join(' / ')}</div>
+                    <div class="card-director">导演: ${movie.director}</div>
+                    <div class="card-actors">主演: ${movie.actors.slice(0, 3).join(' / ')}</div>
+                </div>
+            </div>
+        `).join('');
+
+        renderPagination(movies.length, page);
+
+        document.querySelectorAll('.movie-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const movieId = parseInt(card.dataset.id);
+                openMovieDetail(movieId);
+            });
+        });
+    }
+
+    function renderPagination(totalItems, currentPage) {
+        const totalPages = Math.ceil(totalItems / itemsPerPage);
+        if (totalPages <= 1) {
+            pagination.innerHTML = '';
+            if (paginationBottom) paginationBottom.innerHTML = '';
+            return;
+        }
+
+        let paginationHTML = '';
+        paginationHTML += `<button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>`;
+
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                paginationHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})" ${i === currentPage ? 'disabled' : ''}>${i}</button>`;
+            } else if (i === currentPage - 2 || i === currentPage + 2) {
+                paginationHTML += `<span style="padding: 0 10px;">...</span>`;
+            }
+        }
+
+        paginationHTML += `<button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+        </button>`;
+
+        pagination.innerHTML = paginationHTML;
+        if (paginationBottom) paginationBottom.innerHTML = paginationHTML;
+    }
+
+    function goToPage(page) {
+        const totalPages = Math.ceil(allMovies.length / itemsPerPage);
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderMovies(allMovies, currentPage);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMovieDetail(movieId) {
+        window.location.href = `detail.html?id=${movieId}`;
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    modal.querySelector('.modal-overlay')?.addEventListener('click', closeModal);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    function performSearch() {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        if (!query) {
+            renderMovies(allMovies, 1);
+            return;
+        }
+
+        const results = getMoviesData().filter(movie => 
+            movie.title.toLowerCase().includes(query) ||
+            movie.originalTitle.toLowerCase().includes(query) ||
+            movie.genre.some(g => g.toLowerCase().includes(query))
+        );
+
+        renderMovies(results, 1);
+        document.querySelector('.count').textContent = results.length + '部';
+    }
+
+    searchBtn?.addEventListener('click', performSearch);
+    searchInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') performSearch();
+    });
+
+    // 根据类型筛选电影
+    function filterMoviesByType(type) {
+        const filteredMovies = allMovies.filter(m => {
+            if (m.category === type) return true;
+            if (m.genre && m.genre.some(g => type.includes(g) || g.includes(type.replace('片', '')))) return true;
+            return false;
+        });
+        
+        currentPage = 1;
+        renderMovies(filteredMovies, 1);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderMovies(allMovies, 1);
+        
+        // 标签点击筛选
+        const tagsWrapper = document.getElementById('tagsWrapper');
+        if (tagsWrapper) {
+            const tagItems = tagsWrapper.querySelectorAll('.tag-item');
+            tagItems.forEach(function(tag) {
+                tag.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const type = this.getAttribute('data-type');
+                    if (type) {
+                        filterMoviesByType(type);
+                    }
+                });
+            });
+        }
+    });
+    </script>
+</body>
+</html>
